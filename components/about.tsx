@@ -1,11 +1,12 @@
 'use client'
 
-import { motion, useReducedMotion } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { ScrollScrub } from '@/components/ui/scroll-scrub'
+import { useSafeReducedMotion } from '@/hooks/use-safe-reduced-motion'
 
 // ─── Constants ─────────────────────────────────────────────────────────────────
 const EASE = [0.16, 1, 0.3, 1] as const
-const VP   = { once: true, margin: '-80px' as const }
+const VP   = { once: true, margin: '-20px' as const }
 
 // ─── Data ──────────────────────────────────────────────────────────────────────
 const SPEC_ITEMS = [
@@ -95,11 +96,11 @@ function GraffitiX() {
 
 // ─── Component ─────────────────────────────────────────────────────────────────
 export function About() {
-  const reduce = useReducedMotion()
+  const reduce = useSafeReducedMotion()
   const noAnim = reduce ? false : undefined // shorthand for disabling initial
 
   return (
-    <section id="sobre-mi" className="container mx-auto px-4 sm:px-6 py-20 md:py-32 overflow-hidden relative">
+    <section id="sobre-mi" className="container mx-auto px-4 sm:px-6 py-16 md:py-24 overflow-hidden relative">
 
       {/* Graffiti X — corner decoration */}
       <div className="absolute top-12 right-8 pointer-events-none" aria-hidden>
@@ -109,12 +110,12 @@ export function About() {
       <div className="max-w-4xl mx-auto">
 
         {/* ── Title ── */}
-        <ScrollScrub direction="down" distance={80}>
+        <ScrollScrub direction="down" distance={32}>
           <motion.div
-            initial={reduce ? false : { opacity: 0, x: -40 }}
+            initial={reduce ? false : { opacity: 0, x: -20 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={VP}
-            transition={{ duration: 0.7, ease: EASE }}
+            transition={{ duration: 0.45, ease: EASE }}
           >
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight mb-3 font-[family-name:var(--font-caveat)] sketch-underline inline-block">
               Sobre mí
@@ -135,10 +136,10 @@ export function About() {
 
           {/* Card: Mi Historia */}
           <motion.div
-            initial={reduce ? false : { opacity: 0, x: -60 }}
+            initial={reduce ? false : { opacity: 0, x: -24 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={VP}
-            transition={{ duration: 0.8, delay: 0.2, ease: EASE }}
+            transition={{ duration: 0.5, delay: 0.05, ease: EASE }}
           >
             <motion.div
               className="sketch-box p-6 bg-card h-full relative overflow-hidden transform-gpu"
@@ -167,8 +168,8 @@ export function About() {
               <div className="space-y-4 text-muted-foreground leading-relaxed">
                 <p>
                   Soy un desarrollador Front-End apasionado por construir interfaces de usuario elegantes y funcionales.
-                  Con más de 2 años de experiencia en el desarrollo web, me he enfocado en proyectos que demandan alta
-                  calidad visual y un rendimiento excepcional.
+                  Ingeniero en Software; en N3x Security lideré el equipo de frontend y desarrollé la mayor parte de
+                  Artemis, una plataforma SaaS de gestión de vulnerabilidades para equipos de pentesting.
                 </p>
                 <p>
                   Mi enfoque se centra en React, Next.js y en escribir código limpio y modular, priorizando siempre la
@@ -180,10 +181,10 @@ export function About() {
 
           {/* Card: Especialización */}
           <motion.div
-            initial={reduce ? false : { opacity: 0, x: 60 }}
+            initial={reduce ? false : { opacity: 0, x: 24 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={VP}
-            transition={{ duration: 0.8, delay: 0.3, ease: EASE }}
+            transition={{ duration: 0.5, delay: 0.1, ease: EASE }}
           >
             <motion.div
               className="sketch-box p-6 bg-card h-full relative overflow-hidden transform-gpu"
@@ -239,10 +240,10 @@ export function About() {
         <div className="mt-12">
           <motion.h3
             className="text-xl sm:text-2xl font-semibold mb-6 font-[family-name:var(--font-caveat)]"
-            initial={reduce ? false : { opacity: 0, x: -40 }}
+            initial={reduce ? false : { opacity: 0, x: -20 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={VP}
-            transition={{ duration: 0.6, ease: EASE }}
+            transition={{ duration: 0.45, ease: EASE }}
           >
             Mi Enfoque Profesional
           </motion.h3>

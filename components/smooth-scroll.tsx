@@ -15,22 +15,26 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
   const [lenis, setLenis] = useState<Lenis | null>(null)
 
   useEffect(() => {
+    // Scroll nativo para quien pide reducir movimiento
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    // lerp corto: suaviza la rueda sin la inercia "pesada" de una duración fija larga
     const instance = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      lerp: 0.16,
       orientation: 'vertical',
-      gestureDirection: 'vertical',
       smoothWheel: true,
     })
     setLenis(instance)
 
+    let rafId = 0
     function raf(time: number) {
       instance.raf(time)
-      requestAnimationFrame(raf)
+      rafId = requestAnimationFrame(raf)
     }
-    requestAnimationFrame(raf)
+    rafId = requestAnimationFrame(raf)
 
     return () => {
+      cancelAnimationFrame(rafId)
       instance.destroy()
       setLenis(null)
     }

@@ -1,13 +1,15 @@
 'use client'
 
 import { useState, useRef } from 'react'
-import { motion, useReducedMotion, useInView } from 'framer-motion'
+import { motion, useInView } from 'framer-motion'
 import { skillCategories } from '@/data/skills'
 import { SpotlightCard } from '@/components/ui/spotlight-card'
+import { InteractiveTerminal } from '@/components/interactive-terminal'
+import { useSafeReducedMotion } from '@/hooks/use-safe-reduced-motion'
 
 // ─── Constants ─────────────────────────────────────────────────────────────────
 const EASE = [0.16, 1, 0.3, 1] as const
-const VP   = { once: true, margin: '-60px' as const }
+const VP   = { once: true, margin: '-20px' as const }
 
 const LEVEL_CONFIG = {
   expert:       { color: 'oklch(0.72 0.28 320)', label: 'EXPERTO',    blocks: 5 },
@@ -133,8 +135,8 @@ function CategoryCard({
   return (
     <motion.div
       className="h-full"
-      initial={reduce ? false : { opacity: 0, y: 30, filter: 'blur(4px)' }}
-      whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+      initial={reduce ? false : { opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
       viewport={VP}
       transition={{ duration: 0.7, delay: reduce ? 0 : delay, ease: EASE }}
     >
@@ -188,82 +190,18 @@ function CategoryCard({
   )
 }
 
-// ─── System OS card ────────────────────────────────────────────────────────────
-function SystemOsCard({ delay, reduce }: { delay: number; reduce: boolean | null }) {
-  const totalSkills = skillCategories.reduce((acc, cat) => acc + cat.skills.length, 0)
-
+// ─── Terminal card ─────────────────────────────────────────────────────────────
+function TerminalCard({ delay, reduce }: { delay: number; reduce: boolean | null }) {
   return (
     <motion.div
       className="h-full"
-      initial={reduce ? false : { opacity: 0, y: 30, filter: 'blur(4px)' }}
-      whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+      initial={reduce ? false : { opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
       viewport={VP}
       transition={{ duration: 0.7, delay: reduce ? 0 : delay, ease: EASE }}
     >
       <SpotlightCard className="h-full">
-        <div className="sketch-border-heavy hextech-glow bg-card graffiti-bg p-5 h-full font-mono text-xs relative overflow-hidden">
-
-          <div className="text-secondary/60 mb-2 tracking-wider">
-            // SISTEMA_OPERATIVO.exe
-          </div>
-          <div className="text-border/40 mb-3 select-none">
-            {'─'.repeat(22)}
-          </div>
-
-          <div className="space-y-2 text-muted-foreground">
-            <div>
-              <span className="text-primary/60">{'>'}</span>
-              {' '}INICIALIZANDO...
-            </div>
-            <div>
-              <span className="text-primary/60">{'>'}</span>
-              {' '}SUJETO:{' '}
-              <span className="text-secondary font-bold">DARIOHG</span>
-            </div>
-
-            <div className="text-border/40 select-none">{'─'.repeat(22)}</div>
-
-            <div>
-              <span className="text-primary/60">{'>'}</span>
-              {' '}SKILLS_DETECTADOS:{' '}
-              <span className="text-secondary font-bold">{totalSkills}</span>
-            </div>
-            <div>
-              <span className="text-primary/60">{'>'}</span>
-              {' '}EXPERIENCIA:{' '}
-              <span className="text-secondary font-bold">3+</span>
-              {' '}AÑOS
-            </div>
-            <div>
-              <span className="text-primary/60">{'>'}</span>
-              {' '}PROYECTOS:{' '}
-              <span className="text-secondary font-bold">10+</span>
-            </div>
-
-            <div className="text-border/40 select-none">{'─'.repeat(22)}</div>
-          </div>
-
-          <div className="mt-3 flex items-center gap-1 flex-wrap">
-            <span className="text-primary/60">{'>'}</span>
-            {' '}
-            <span className="text-muted-foreground">STATUS:</span>
-            {' '}
-            <span style={{ color: 'oklch(0.70 0.20 145)' }}>OPERACIONAL</span>
-            {' '}
-            <motion.span
-              className="text-secondary"
-              animate={{ opacity: [1, 1, 0, 0] }}
-              transition={{
-                duration: 0.8,
-                repeat: Infinity,
-                ease: 'linear',
-                times: [0, 0.49, 0.5, 1],
-              }}
-            >
-              _
-            </motion.span>
-          </div>
-        </div>
+        <InteractiveTerminal />
       </SpotlightCard>
     </motion.div>
   )
@@ -271,7 +209,7 @@ function SystemOsCard({ delay, reduce }: { delay: number; reduce: boolean | null
 
 // ─── Main component ────────────────────────────────────────────────────────────
 export function Skills() {
-  const reduce     = useReducedMotion()
+  const reduce     = useSafeReducedMotion()
   const sectionRef = useRef<HTMLElement>(null)
   const inView     = useInView(sectionRef, { once: true, margin: '-100px' })
 
@@ -281,7 +219,7 @@ export function Skills() {
     <section
       ref={sectionRef}
       id="habilidades"
-      className="container mx-auto px-4 sm:px-6 py-20 md:py-32 bg-muted/30 overflow-hidden relative"
+      className="container mx-auto px-4 sm:px-6 py-16 md:py-24 bg-muted/30 overflow-hidden relative"
     >
 
       {/* ── Scan line — one-time vertical sweep ── */}
@@ -305,13 +243,13 @@ export function Skills() {
             <div className="animate-flicker mb-1">
               <motion.p
                 className="text-xs uppercase tracking-widest text-secondary font-mono"
-                variants={reduce ? undefined : typeContainer}
+                variants={typeContainer}
                 initial={reduce ? false : 'hidden'}
                 whileInView="visible"
                 viewport={VP}
               >
                 {ANALYSIS.split('').map((char, i) => (
-                  <motion.span key={i} variants={reduce ? undefined : letterVariant}>
+                  <motion.span key={i} variants={letterVariant}>
                     {char === ' ' ? '\u00A0' : char}
                   </motion.span>
                 ))}
@@ -321,10 +259,10 @@ export function Skills() {
             {/* "CAPACIDADES" */}
             <motion.h2
               className="text-4xl sm:text-5xl font-bold font-[family-name:var(--font-caveat)] neon-magenta leading-tight"
-              initial={reduce ? false : { opacity: 0, x: -40 }}
+              initial={reduce ? false : { opacity: 0, x: -20 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={VP}
-              transition={{ duration: 0.5, delay: 0.33, ease: EASE }}
+              transition={{ duration: 0.4, delay: 0.15, ease: EASE }}
             >
               CAPACIDADES
             </motion.h2>
@@ -366,7 +304,7 @@ export function Skills() {
           ))}
         </div>
 
-        {/* ── Row 2: DevOps + Herramientas + Sistema OS ── */}
+        {/* ── Row 2: Calidad + Herramientas + Terminal ── */}
         <div className="grid md:grid-cols-3 gap-6">
           {skillCategories.slice(2, 4).map((cat, i) => (
             <CategoryCard
@@ -377,7 +315,7 @@ export function Skills() {
               reduce={reduce}
             />
           ))}
-          <SystemOsCard delay={4 * 0.12} reduce={reduce} />
+          <TerminalCard delay={4 * 0.12} reduce={reduce} />
         </div>
 
       </div>

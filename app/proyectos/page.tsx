@@ -7,21 +7,20 @@ import {
   motion,
   useScroll,
   useTransform,
-  useReducedMotion,
   useMotionValueEvent,
   animate,
 } from "framer-motion"
-import Lenis from 'lenis'
 import { projects } from "@/data/projects"
 import { Button } from "@/components/ui/button"
 import { ArrowLeft, ExternalLink, Github, ArrowRight } from "lucide-react"
 import { ProjectsBanner } from "@/components/ui/projects-banner"
 import { ProjectCardBanner } from "@/components/ui/project-card-banner"
+import { useSafeReducedMotion } from "@/hooks/use-safe-reduced-motion"
 
 type ProjectType = (typeof projects)[number]
 
 const EASE = [0.16, 1, 0.3, 1] as const
-const VP   = { once: true, margin: '-60px' as const }
+const VP   = { once: true, margin: '-20px' as const }
 
 // ─── Progress Indicator ────────────────────────────────────────────────────────
 
@@ -448,21 +447,9 @@ function CTA() {
 // ─── Page ──────────────────────────────────────────────────────────────────────
 
 export default function ProyectosPage() {
-  const reduce    = useReducedMotion()
+  const reduce    = useSafeReducedMotion()
   const stackRef  = useRef<HTMLDivElement>(null)
   const [activeIndex, setActiveIndex] = useState(0)
-
-  useEffect(() => {
-    const lenis = new Lenis({
-      duration:     1.2,
-      easing:       (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      orientation:  'vertical',
-      smoothWheel:  true,
-    })
-    function raf(time: number) { lenis.raf(time); requestAnimationFrame(raf) }
-    requestAnimationFrame(raf)
-    return () => lenis.destroy()
-  }, [])
 
   const { scrollYProgress: stackProgress } = useScroll({
     target:  stackRef,

@@ -45,4 +45,5 @@ export interface Education {
   description?: string
   type: "degree" | "certification" | "course"
   badgeId?: string
+  url?: string
 }

@@ -2,7 +2,7 @@
 
 import Image from "next/image"
 import Link from "next/link"
-import { notFound } from "next/navigation"
+import { notFound, useParams } from "next/navigation"
 import { projects } from "@/data/projects"
 import { Button } from "@/components/ui/button"
 import { ArrowLeft, ExternalLink, Github, Sparkles } from "lucide-react"
@@ -137,8 +137,9 @@ const cardHeadingStyle = {
 
 // ─── Page ──────────────────────────────────────────────────────────────────────
 
-export default async function ProyectoDetallePage({ params }: { params: { id: string } }) {
-  const project = projects.find((p) => p.id === params.id)
+export default function ProyectoDetallePage() {
+  const { id } = useParams<{ id: string }>()
+  const project = projects.find((p) => p.id === id)
   if (!project) notFound()
 
   return (

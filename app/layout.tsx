@@ -8,6 +8,8 @@ import { CustomCursor } from "@/components/ui/custom-cursor"
 import { Toaster } from "@/components/ui/toaster"
 import { ThemeTransitionProvider } from "@/components/ui/theme-transition"
 import { LoadingScreen } from "@/components/ui/loading-screen"
+import { MotionProvider } from "@/components/motion-provider"
+import { EasterEggs } from "@/components/easter-eggs"
 
 const caveat = Caveat({
     subsets: ["latin"],
@@ -62,15 +64,12 @@ export const metadata: Metadata = {
         title: 'Dario Hernandez — Desarrollador Front-End',
         description: 'Desarrollador Front-End especializado en React, Next.js y TypeScript.',
         images: ['/opengraph-image'],
-        creator: '@dariohg',
     },
 
     icons: {
         icon: [
-            { url: '/favicon.ico', sizes: 'any' },
             { url: '/icon.svg', type: 'image/svg+xml' },
         ],
-        apple: '/apple-touch-icon.png',
     },
 
     robots: {
@@ -121,8 +120,10 @@ export default function RootLayout({
 }>) {
     return (
         <html lang="es" suppressHydrationWarning>
-        {/* Aplica el tema antes del primer paint — evita flash */}
-        <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem('theme')||'dark';document.documentElement.classList.toggle('dark',t==='dark')}catch(e){}` }} />
+        <head>
+            {/* Aplica el tema antes del primer paint — evita flash */}
+            <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem('theme')||'dark';document.documentElement.classList.toggle('dark',t==='dark')}catch(e){}try{if(sessionStorage.getItem('loader-seen'))document.documentElement.setAttribute('data-loader-seen','')}catch(e){}` }} />
+        </head>
         <body
             className={`${inter.variable} ${caveat.variable} ${spaceGrotesk.variable} font-sans antialiased`}
             suppressHydrationWarning
@@ -147,32 +148,18 @@ export default function RootLayout({
           </defs>
         </svg>
 
-        {/* Global grain overlay — sits above all UI, mimics film/print grain */}
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 99998,
-            pointerEvents: 'none',
-            opacity: 0.035,
-            mixBlendMode: 'overlay',
-          }}
-          aria-hidden="true"
-        >
-          <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-            <filter id="grain-global" x="0%" y="0%" width="100%" height="100%">
-              <feTurbulence type="fractalNoise" baseFrequency="0.75 0.75" numOctaves="4" stitchTiles="stitch" />
-            </filter>
-            <rect width="100%" height="100%" filter="url(#grain-global)" />
-          </svg>
-        </div>
+        {/* Global grain overlay — textura en mosaico, sin feTurbulence ni blend en vivo */}
+        <div className="film-grain" aria-hidden="true" />
 
         <LoadingScreen />
         <ThemeTransitionProvider>
             <CustomCursor />
-            <SmoothScroll>
-                <Suspense fallback={null}>{children}</Suspense>
-            </SmoothScroll>
+            <MotionProvider>
+                <SmoothScroll>
+                    <Suspense fallback={null}>{children}</Suspense>
+                    <EasterEggs />
+                </SmoothScroll>
+            </MotionProvider>
             <Toaster />
             <script
                 type="application/ld+json"

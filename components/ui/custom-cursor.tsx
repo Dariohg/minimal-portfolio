@@ -11,7 +11,7 @@ export function CustomCursor() {
     const cursorY = useMotionValue(-100);
 
     // 2. Configuramos la física del "Seguidor" (el círculo grande)
-    const springConfig = { damping: 25, stiffness: 150, mass: 0.5 };
+    const springConfig = { damping: 35, stiffness: 600, mass: 0.3 };
     const springX = useSpring(cursorX, springConfig);
     const springY = useSpring(cursorY, springConfig);
 

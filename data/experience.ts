@@ -2,26 +2,29 @@ import type { Experience } from "@/types"
 
 export const experiences: Experience[] = [
   {
-    company: "N3XSecurity",
-    role: "Desarrollador Front End",
-    period: "2025 - Presente",
-    description: "Desarrollo de la plataforma de enseñanza de ciberseguridad 'Lingosec'.",
+    company: "N3x Security",
+    role: "Desarrollador Frontend",
+    period: "Ene 2026 - Nov 2026",
+    description:
+      "Frontend de Artemis, plataforma SaaS de gestión de vulnerabilidades para equipos de pentesting. Inicié con la estadía profesional (ene – abr 2026) y continué en el proyecto.",
     achievements: [
-      "Desarrollo de interfaces de usuario interactivas y paneles de control para la plataforma educativa.",
-      "Implementación de módulos de aprendizaje gamificados enfocados en ciberseguridad.",
-      "Colaboración activa en la definición de la experiencia de usuario (UX) y arquitectura frontend.",
+      "Lideré el equipo de frontend (3 desarrolladores) durante la estadía: definí la arquitectura base y la forma de trabajo, repartí las actividades y revisé los pull requests del equipo.",
+      "Desarrollé la mayor parte del frontend: creé 30 de sus 49 vistas, trabajé en todas ellas y fui el principal contribuidor del repositorio (560+ commits). Al terminar la estadía continué como desarrollador frontend principal.",
+      "Implementé el control de acceso para 9 roles de usuario, mostrando vistas, menús y acciones según los permisos de cada rol.",
+      "Construí formularios validados (React Hook Form, Zod, Server Actions) con arquitectura por capas y tableros de métricas (ECharts, Recharts), usando Next.js, React, TypeScript, Tailwind CSS y shadcn/ui.",
+      "Contribuí a una suite de más de 1,000 pruebas E2E con Playwright; monitoreo de errores con Sentry y flujo de calidad con ESLint, Prettier, Husky y Conventional Commits.",
     ],
     type: "full-time",
   },
   {
-    company: "Instituto de Ciencia, Tecnología e Innovación de Chiapas",
-    role: "Desarrollador Full Stack (Prácticas)",
-    period: "Abril 2024 - Diciembre 2024",
-    description: "Desarrollo de sistema integral para la administración de servicios y contratos.",
+    company: "Instituto de Ciencia, Tecnología e Innovación de Chiapas (ICTI)",
+    role: "Desarrollador Frontend — Estancias profesionales I y II",
+    period: "2024",
+    description: "Sistema web para la gestión de contratos, reportes y servicios del departamento.",
     achievements: [
-      "Desarrollé un sistema administrativo para la gestión de contratos, reportes y servicios del departamento.",
-      "Participé en dos fases del proyecto (Estancia 1 y 2), asumiendo responsabilidades Full Stack en la segunda etapa.",
-      "Automaticé procesos manuales facilitando la administración interna del instituto.",
+      "Desarrollé en React el frontend del sistema, que reemplazó el control que el departamento llevaba en Excel.",
+      "Integré la interfaz con la API del backend en Java, en coordinación con el equipo de backend.",
+      "Participé en las dos fases del proyecto (Estancia I y II).",
     ],
     type: "contract",
   },

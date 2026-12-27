@@ -1,447 +1,476 @@
 'use client'
 
-import Image from "next/image"
-import { useEffect, useRef, useCallback } from "react"
-import { useReducedMotion } from "framer-motion"
+import { useEffect, useRef, useState } from 'react'
+import * as THREE from 'three'
 
-// ─── Constantes ────────────────────────────────────────────────────────────────
-const PARTICLE_RADIUS   = 65      // radio base visible
-const DECAY_MOVING      = 3800    // ms de vida mientras el mouse se mueve
-const IDLE_FACTOR_MAX   = 5.0     // x veces más rápido al detenerse
-const IDLE_RAMP_MS      = 380     // ms para rampa de idle
-const IDLE_THRESHOLD_MS = 90      // ms sin movimiento = "idle"
-// Cap dinámico según velocidad del mouse
-const MIN_PARTICLES     = 18      // mínimo al moverse muy lento
-const MAX_PARTICLES     = 220     // máximo al moverse muy rápido
-const VELOCITY_SMOOTH   = 0.25    // factor de lerp (0=no cambia, 1=instantáneo)
-const VELOCITY_SCALE    = 3.2     // px/evento → partículas extra
-const JITTER            = 8       // dispersión aleatoria
-const STEP_PX           = 20      // px entre partículas interpoladas
-// Blur aplicado UNA SOLA VEZ al compositar — no por partícula
-const MASK_BLUR         = 20      // CSS px
+type HeroRevealProfile = 'subtle' | 'balanced' | 'dramatic'
 
-// Stamp canvas (pre-renderizado una vez — evita gradiente por frame)
-const STAMP_SIZE = 256
-
-// Destellos idle
-const GLINT_RADIUS   = 68
-const GLINT_DURATION = 1050
-const GLINT_MIN_MS   = 1800
-const GLINT_MAX_MS   = 3200
-
-// ─── Tipo de partícula (sin fases blob — ya no se necesitan) ───────────────────
-type Particle = {
-  x: number; y: number; r: number
-  t: number; duration: number
-  isGlint?: boolean
+type HeroRevealProps = {
+  fullscreen?: boolean
+  profile?: HeroRevealProfile
 }
 
-function makeParticle(
-  x: number, y: number, r: number,
-  duration = DECAY_MOVING,
-  isGlint  = false
-): Particle {
-  return { x, y, r, t: Date.now(), duration, isGlint }
+type BlobUniforms = {
+  pointer: { value: THREE.Vector2 }
+  pointerDown: { value: number }
+  pointerRadius: { value: number }
+  pointerDuration: { value: number }
 }
 
-// ─── Edad con decay dinámico ───────────────────────────────────────────────────
-function calcAge(p: Particle, now: number, lastMove: number): number {
-  if (p.isGlint) return Math.min((now - p.t) / p.duration, 1)
-
-  const idleStart  = lastMove + IDLE_THRESHOLD_MS
-  const isIdle     = now > idleStart
-  const timeMoving = isIdle ? Math.max(0, idleStart - p.t) : Math.max(0, now - p.t)
-  const timeIdle   = isIdle ? Math.max(0, now - idleStart) : 0
-  const idleFactor = 1 + Math.min(timeIdle / IDLE_RAMP_MS, 1) * (IDLE_FACTOR_MAX - 1)
-
-  return Math.min((timeMoving + timeIdle * idleFactor) / p.duration, 1)
+type GlobalUniforms = {
+  time: { value: number }
+  dTime: { value: number }
+  aspect: { value: number }
 }
 
-// ─── Pre-renderizar stamp (círculo suave) ─────────────────────────────────────
-// Se crea UNA VEZ al montar y se reutiliza en cada frame via drawImage (GPU).
-// Reemplaza createRadialGradient + fill() por partícula — enorme ahorro de CPU.
-function createStamp(): HTMLCanvasElement {
-  const c   = document.createElement('canvas')
-  c.width   = STAMP_SIZE
-  c.height  = STAMP_SIZE
-  const ctx = c.getContext('2d')!
-  const cx  = STAMP_SIZE / 2
-  const r   = STAMP_SIZE / 2
+const HERO_REVEAL_PRESETS = {
+  subtle: {
+    blobRadius: 0.33,
+    blobDuration: 2.2,
+    blobAccumulation: 0.2,
+    blobThreshold: 0.022,
+    liquidScale: 3.15,
+    liquidSpeed: 0.13,
+    liquidStrength: 0.62,
+  },
+  balanced: {
+    blobRadius: 0.348,
+    blobDuration: 2.55,
+    blobAccumulation: 0.218,
+    blobThreshold: 0.02,
+    liquidScale: 3.35,
+    liquidSpeed: 0.155,
+    liquidStrength: 0.7,
+  },
+  dramatic: {
+    blobRadius: 0.365,
+    blobDuration: 2.85,
+    blobAccumulation: 0.235,
+    blobThreshold: 0.018,
+    liquidScale: 3.6,
+    liquidSpeed: 0.18,
+    liquidStrength: 0.78,
+  },
+} as const
 
-  const g = ctx.createRadialGradient(cx, cx, 0, cx, cx, r)
-  g.addColorStop(0,    'rgba(255,255,255,1)')
-  g.addColorStop(0.45, 'rgba(255,255,255,0.75)')
-  g.addColorStop(0.75, 'rgba(255,255,255,0.3)')
-  g.addColorStop(1,    'rgba(255,255,255,0)')
+class BlobMask {
+  renderer: THREE.WebGLRenderer
+  fbTexture: { value: THREE.FramebufferTexture }
+  rtOutput: THREE.WebGLRenderTarget
+  uniforms: BlobUniforms
+  rtScene: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>
+  rtCamera: THREE.Camera
 
-  ctx.fillStyle = g
-  ctx.fillRect(0, 0, STAMP_SIZE, STAMP_SIZE)
-  return c
+  constructor(
+    renderer: THREE.WebGLRenderer,
+    width: number,
+    height: number,
+    globalUniforms: GlobalUniforms,
+    tuning: (typeof HERO_REVEAL_PRESETS)[HeroRevealProfile],
+  ) {
+    this.renderer = renderer
+    this.fbTexture = { value: new THREE.FramebufferTexture(width, height) }
+    this.rtOutput = new THREE.WebGLRenderTarget(width, height)
+    this.uniforms = {
+      pointer: { value: new THREE.Vector2().setScalar(10) },
+      pointerDown: { value: 1 },
+      pointerRadius: { value: tuning.blobRadius },
+      pointerDuration: { value: tuning.blobDuration },
+    }
+
+    const material = new THREE.MeshBasicMaterial({ color: 0x000000 })
+    material.onBeforeCompile = (shader) => {
+      shader.uniforms.dTime = globalUniforms.dTime
+      shader.uniforms.aspect = globalUniforms.aspect
+      shader.uniforms.pointer = this.uniforms.pointer
+      shader.uniforms.pointerDown = this.uniforms.pointerDown
+      shader.uniforms.pointerRadius = this.uniforms.pointerRadius
+      shader.uniforms.pointerDuration = this.uniforms.pointerDuration
+      shader.uniforms.fbTexture = this.fbTexture
+      shader.uniforms.time = globalUniforms.time
+
+      shader.fragmentShader = `
+          uniform float dTime, aspect, pointerDown, pointerRadius, pointerDuration, time;
+          uniform vec2 pointer;
+          uniform sampler2D fbTexture;
+
+          float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
+          float noise(vec2 p) {
+            vec2 i = floor(p);
+            vec2 f = fract(p);
+            f = f * f * (3.0 - 2.0 * f);
+            float a = hash(i);
+            float b = hash(i + vec2(1.0, 0.0));
+            float c = hash(i + vec2(0.0, 1.0));
+            float d = hash(i + vec2(1.0, 1.0));
+            return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+          }
+
+          ${shader.fragmentShader}
+      `.replace(
+        '#include <color_fragment>',
+        `
+            #include <color_fragment>
+            float rVal = texture2D(fbTexture, vUv).r;
+            rVal -= clamp(dTime / pointerDuration, 0.0, 0.05);
+            rVal = clamp(rVal, 0.0, 1.0);
+
+            float f = 0.0;
+            if (pointerDown > 0.5) {
+              vec2 uv = (vUv - 0.5) * 2.0 * vec2(aspect, 1.0);
+              vec2 mouse = pointer * vec2(aspect, 1.0);
+              vec2 toMouse = uv - mouse;
+
+              float angle = atan(toMouse.y, toMouse.x);
+              float dist = length(toMouse);
+              float noiseVal = noise(vec2(angle * 3.0 + time * 0.5, dist * 5.0));
+              float noiseVal2 = noise(vec2(angle * 5.0 - time * 0.3, dist * 3.0 + time));
+              float radiusVariation = 0.7 + noiseVal * 0.5 + noiseVal2 * 0.3;
+              float organicRadius = pointerRadius * radiusVariation;
+
+              f = 1.0 - smoothstep(organicRadius * 0.05, organicRadius * 1.2, dist);
+              f *= 0.8 + noiseVal * 0.2;
+            }
+
+            rVal += f * ${tuning.blobAccumulation.toFixed(3)};
+            rVal = clamp(rVal, 0.0, 1.0);
+            diffuseColor.rgb = vec3(rVal);
+          `,
+      )
+    }
+
+    material.defines = { USE_UV: '' }
+    this.rtScene = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material)
+    this.rtCamera = new THREE.Camera()
+  }
+
+  render() {
+    this.renderer.setRenderTarget(this.rtOutput)
+    this.renderer.render(this.rtScene, this.rtCamera)
+    this.renderer.copyFramebufferToTexture(this.fbTexture.value)
+    this.renderer.setRenderTarget(null)
+  }
+
+  resize(width: number, height: number) {
+    this.rtOutput.setSize(width, height)
+    this.fbTexture.value.dispose()
+    this.fbTexture.value = new THREE.FramebufferTexture(width, height)
+  }
+
+  dispose() {
+    this.rtOutput.dispose()
+    this.fbTexture.value.dispose()
+    this.rtScene.geometry.dispose()
+    this.rtScene.material.dispose()
+  }
 }
 
-// ─── HeroReveal ───────────────────────────────────────────────────────────────
-type HeroRevealProps = { fullscreen?: boolean }
+// Painted texture holds up at 1.5x; 2x costs ~78% more fill for no visible gain
+const MAX_PIXEL_RATIO = 1.5
 
-export function HeroReveal({ fullscreen = false }: HeroRevealProps) {
-  const reduce = useReducedMotion()
-
-  const containerRef  = useRef<HTMLDivElement>(null)
-  const canvasRef     = useRef<HTMLCanvasElement>(null)
-  const maskCanvasRef = useRef<HTMLCanvasElement | null>(null)
-  const stampRef      = useRef<HTMLCanvasElement | null>(null)
-  const particlesRef  = useRef<Particle[]>([])
-  const animIdRef     = useRef<number>(0)
-  const isRunningRef  = useRef(false)
-  const imgLoadedRef  = useRef(false)
-  const revealImgRef  = useRef<HTMLImageElement | null>(null)
-  const startLoopRef  = useRef<() => void>(() => {})
-  const isHoveringRef = useRef(false)
-  const glintTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const prevPosRef    = useRef<{ x: number; y: number } | null>(null)
-  const lastMoveRef   = useRef<number>(0)
-  const velocityRef   = useRef<number>(0)   // velocidad suavizada (px/evento)
+export function HeroReveal({ fullscreen = false, profile = 'dramatic' }: HeroRevealProps) {
+  const containerRef = useRef<HTMLDivElement>(null)
+  const rendererRef = useRef<THREE.WebGLRenderer | null>(null)
+  const rafRef = useRef<number | null>(null)
+  // Sin WebGL (aceleración desactivada, equipos antiguos) se muestra la imagen estática
+  const [webglFailed, setWebglFailed] = useState(false)
 
   useEffect(() => {
-    if (reduce) return
+    if (!containerRef.current || webglFailed) return
 
-    const canvas    = canvasRef.current
     const container = containerRef.current
-    if (!canvas || !container) return
+    const width = Math.max(1, container.clientWidth)
+    const height = Math.max(1, container.clientHeight)
 
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
-
-    // Máscara a resolución 1× — el blur la suaviza de todas formas
-    const maskCanvas = document.createElement('canvas')
-    maskCanvasRef.current = maskCanvas
-    const mCtx = maskCanvas.getContext('2d')
-    if (!mCtx) return
-
-    // Stamp pre-renderizado una sola vez
-    stampRef.current = createStamp()
-
-    let mounted = true
-
-    // ── Dimensiones (main canvas a DPR, mask a 1×) ────────────────────
-    function setSize() {
-      const dpr = window.devicePixelRatio || 1
-      const w   = container!.offsetWidth
-      const h   = container!.offsetHeight
-
-      // Canvas principal a DPR completo (nitidez de imagen)
-      canvas!.width  = w * dpr
-      canvas!.height = h * dpr
-      ctx!.setTransform(dpr, 0, 0, dpr, 0, 0)
-
-      // Máscara a 1× — el blur borrará cualquier escalonado
-      maskCanvas.width  = w
-      maskCanvas.height = h
+    const globalUniforms: GlobalUniforms = {
+      time: { value: 0 },
+      dTime: { value: 0 },
+      aspect: { value: width / height },
     }
-    setSize()
 
-    // ── Precargar imagen reveal ───────────────────────────────────────
-    const img = new window.Image()
-    img.src = '/images/hero-reveal.jpeg'
-    revealImgRef.current = img
-    img.onload = () => { imgLoadedRef.current = true }
-    if (img.complete) imgLoadedRef.current = true
+    const scene = new THREE.Scene()
+    scene.background = new THREE.Color(0x0f101a)
+    const tuning = HERO_REVEAL_PRESETS[profile]
 
-    // ── RAF loop ─────────────────────────────────────────────────────
-    function draw() {
-      const w        = container!.offsetWidth
-      const h        = container!.offsetHeight
-      const now      = Date.now()
-      const lastMove = lastMoveRef.current
-      const stamp    = stampRef.current!
+    const camera = new THREE.OrthographicCamera(width / -2, width / 2, height / 2, height / -2, 0.1, 1000)
+    camera.position.z = 1
 
-      ctx!.clearRect(0, 0, w, h)
+    let renderer: THREE.WebGLRenderer
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
+    } catch {
+      setWebglFailed(true)
+      return
+    }
+    renderer.setSize(width, height)
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO))
+    renderer.outputColorSpace = THREE.SRGBColorSpace
+    container.appendChild(renderer.domElement)
+    rendererRef.current = renderer
 
-      // Expirar partículas muertas
-      particlesRef.current = particlesRef.current.filter(
-        p => calcAge(p, now, lastMove) < 1
-      )
+    const blob = new BlobMask(renderer, width, height, globalUniforms, tuning)
 
-      if (particlesRef.current.length === 0) {
-        isRunningRef.current = false
+    const textureLoader = new THREE.TextureLoader()
+
+    const fitPlanes = (newWidth: number, newHeight: number) => {
+      const source = baseTexture.image as HTMLImageElement | undefined
+      if (!source) {
+        baseImage.geometry.dispose()
+        baseImage.geometry = new THREE.PlaneGeometry(newWidth, newHeight)
+        revealImage.geometry.dispose()
+        revealImage.geometry = new THREE.PlaneGeometry(newWidth, newHeight)
+        bgPlane.geometry.dispose()
+        bgPlane.geometry = new THREE.PlaneGeometry(newWidth, newHeight)
         return
       }
 
-      // ── 1. Dibujar imagen reveal (cover centrada) ──────────────────
-      if (imgLoadedRef.current && revealImgRef.current) {
-        const ri = revealImgRef.current
-        const ir = ri.naturalWidth / ri.naturalHeight
-        const br = w / h
-        let dw: number, dh: number, dx: number, dy: number
-        if (ir > br) {
-          dh = h; dw = h * ir; dy = 0; dx = (w - dw) / 2
-        } else {
-          dw = w; dh = w / ir; dx = 0; dy = 0
+      const imgAspect = source.width / source.height
+      const containerAspect = newWidth / newHeight
+      let planeWidth = newWidth
+      let planeHeight = newHeight
+
+      if (imgAspect > containerAspect) {
+        planeHeight = newHeight
+        planeWidth = newHeight * imgAspect
+      } else {
+        planeWidth = newWidth
+        planeHeight = newWidth / imgAspect
+      }
+
+      baseImage.geometry.dispose()
+      baseImage.geometry = new THREE.PlaneGeometry(planeWidth, planeHeight)
+      revealImage.geometry.dispose()
+      revealImage.geometry = new THREE.PlaneGeometry(planeWidth, planeHeight)
+
+      bgPlane.geometry.dispose()
+      bgPlane.geometry = new THREE.PlaneGeometry(newWidth, newHeight)
+    }
+
+    const baseTexture = textureLoader.load('/images/hero-base.jpeg', () => {
+      fitPlanes(Math.max(1, container.clientWidth), Math.max(1, container.clientHeight))
+    })
+    const revealTexture = textureLoader.load('/images/hero-reveal.jpeg', () => {
+      fitPlanes(Math.max(1, container.clientWidth), Math.max(1, container.clientHeight))
+    })
+    baseTexture.colorSpace = THREE.SRGBColorSpace
+    revealTexture.colorSpace = THREE.SRGBColorSpace
+
+    const baseImageMaterial = new THREE.MeshBasicMaterial({ map: baseTexture, transparent: true })
+    const baseImage = new THREE.Mesh(new THREE.PlaneGeometry(width, height), baseImageMaterial)
+    scene.add(baseImage)
+
+    const bgPlaneMaterial = new THREE.MeshBasicMaterial({ color: 0x0d0f17, transparent: true })
+    bgPlaneMaterial.defines = { USE_UV: '' }
+    bgPlaneMaterial.onBeforeCompile = (shader) => {
+      shader.uniforms.texBlob = { value: blob.rtOutput.texture }
+      shader.uniforms.time = globalUniforms.time
+
+      shader.vertexShader = shader.vertexShader
+        .replace('void main() {', 'varying vec4 vPosProj;\nvoid main() {')
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvPosProj = gl_Position;')
+
+      shader.fragmentShader = `
+        uniform sampler2D texBlob;
+        uniform float time;
+        varying vec4 vPosProj;
+
+        float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);}
+        float noise(vec2 p){
+          vec2 i=floor(p);
+          vec2 f=fract(p);
+          f=f*f*(3.0-2.0*f);
+          float a=hash(i);
+          float b=hash(i+vec2(1.0,0.0));
+          float c=hash(i+vec2(0.0,1.0));
+          float d=hash(i+vec2(1.0,1.0));
+          return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);
         }
-        ctx!.drawImage(ri, dx, dy, dw, dh)
-      }
 
-      // ── 2. Construir máscara: stamp por partícula (drawImage GPU) ──
-      // SIN ctx.filter en este paso — el blur va en el composite
-      mCtx!.clearRect(0, 0, w, h)
-
-      for (const p of particlesRef.current) {
-        const age = calcAge(p, now, lastMove)
-        if (age >= 1) continue
-
-        // Ease-out cuadrático para salida suave
-        const opacity = Math.pow(1 - age, 1.8)
-        if (opacity < 0.02) continue
-
-        const r   = p.r * (1 + age * 0.06)   // ligera expansión al morir
-        const dia = r * 2
-
-        // globalAlpha + drawImage: operación GPU, sin gradiente por frame
-        mCtx!.globalAlpha = opacity
-        mCtx!.drawImage(stamp, p.x - r, p.y - r, dia, dia)
-      }
-      mCtx!.globalAlpha = 1
-
-      // ── 3. Composite: aplicar blur UNA VEZ aquí (no por partícula) ─
-      // El blur sobre el drawImage de la máscara crea el efecto metaball/agua:
-      // las burbujas contiguas se fusionan orgánicamente.
-      ctx!.globalCompositeOperation = 'destination-in'
-      ctx!.filter = `blur(${MASK_BLUR}px)`
-      ctx!.drawImage(maskCanvas, 0, 0, w, h)
-      ctx!.filter = 'none'
-      ctx!.globalCompositeOperation = 'source-over'
-
-      animIdRef.current = requestAnimationFrame(draw)
-    }
-
-    function startLoop() {
-      if (isRunningRef.current) return
-      isRunningRef.current = true
-      animIdRef.current = requestAnimationFrame(draw)
-    }
-    startLoopRef.current = startLoop
-
-    // ── Destellos idle ───────────────────────────────────────────────
-    function scheduleGlint() {
-      const delay = GLINT_MIN_MS + Math.random() * (GLINT_MAX_MS - GLINT_MIN_MS)
-      glintTimerRef.current = setTimeout(() => {
-        if (!mounted) return
-        if (!isHoveringRef.current) {
-          const w     = container!.offsetWidth
-          const h     = container!.offsetHeight
-          const count = 1 + Math.floor(Math.random() * 2)
-          for (let i = 0; i < count; i++) {
-            const x = w * (0.12 + Math.random() * 0.76)
-            const y = h * (0.12 + Math.random() * 0.76)
-            const r = GLINT_RADIUS * (0.7 + Math.random() * 0.6)
-            particlesRef.current.push(makeParticle(x, y, r, GLINT_DURATION, true))
+        float fbm(vec2 p) {
+          float value = 0.0;
+          float amplitude = 0.5;
+          for (int i = 0; i < 4; i++) {
+            value += amplitude * noise(p);
+            p *= 2.1;
+            amplitude *= 0.35;
           }
-          startLoop()
+          return value;
         }
-        scheduleGlint()
-      }, delay)
-    }
-    scheduleGlint()
 
-    const ro = new ResizeObserver(setSize)
-    ro.observe(container)
+        ${shader.fragmentShader}
+      `.replace(
+        '#include <clipping_planes_fragment>',
+        `
+          vec2 blobUV=((vPosProj.xy/vPosProj.w)+1.0)*0.5;
+          vec4 blobData=texture(texBlob,blobUV);
+          if(blobData.r<${tuning.blobThreshold.toFixed(3)}) discard;
+
+          vec3 colorBg = vec3(0.08, 0.11, 0.17);
+          vec3 colorSoftShape = vec3(0.11, 0.22, 0.28);
+          vec3 colorLine = vec3(0.48, 0.90, 0.95);
+
+          vec2 uv = vUv * ${tuning.liquidScale.toFixed(2)};
+          vec2 distortionField = vUv * 2.0;
+          float distortion = fbm(distortionField + time * ${tuning.liquidSpeed.toFixed(2)});
+          float distortionStrength = ${tuning.liquidStrength.toFixed(2)};
+          vec2 warpedUv = uv + (distortion - 0.5) * distortionStrength;
+
+          float n = fbm(warpedUv);
+          float softShapeMix = smoothstep(0.1, 0.9, sin(n * 3.0));
+          vec3 baseColor = mix(colorBg, colorSoftShape, softShapeMix);
+          float linePattern = fract(n * 15.0);
+          float lineMix = 1.0 - smoothstep(0.49, 0.51, linePattern);
+          vec3 finalColor = mix(baseColor, colorLine, lineMix);
+
+          diffuseColor.rgb = finalColor;
+          #include <clipping_planes_fragment>
+        `,
+      )
+    }
+
+    const bgPlane = new THREE.Mesh(new THREE.PlaneGeometry(width, height), bgPlaneMaterial)
+    scene.add(bgPlane)
+
+    const revealMaterial = new THREE.MeshBasicMaterial({ map: revealTexture, transparent: true })
+    revealMaterial.onBeforeCompile = (shader) => {
+      shader.uniforms.texBlob = { value: blob.rtOutput.texture }
+      shader.vertexShader = shader.vertexShader
+        .replace('void main() {', 'varying vec4 vPosProj;\nvoid main() {')
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvPosProj = gl_Position;')
+
+      shader.fragmentShader = `
+        uniform sampler2D texBlob;
+        varying vec4 vPosProj;
+        ${shader.fragmentShader}
+      `.replace(
+        '#include <clipping_planes_fragment>',
+        `
+          vec2 blobUV=((vPosProj.xy/vPosProj.w)+1.0)*0.5;
+          vec4 blobData=texture(texBlob,blobUV);
+          if(blobData.r<${tuning.blobThreshold.toFixed(3)}) discard;
+          #include <clipping_planes_fragment>
+        `,
+      )
+    }
+
+    const revealImage = new THREE.Mesh(new THREE.PlaneGeometry(width, height), revealMaterial)
+    scene.add(revealImage)
+
+    baseImage.position.z = 0.0
+    bgPlane.position.z = 0.05
+    revealImage.position.z = 0.1
+
+    const onPointerMove = (event: PointerEvent) => {
+      const rect = container.getBoundingClientRect()
+      const localWidth = Math.max(1, rect.width)
+      const localHeight = Math.max(1, rect.height)
+      blob.uniforms.pointer.value.x = ((event.clientX - rect.left) / localWidth) * 2 - 1
+      blob.uniforms.pointer.value.y = -((event.clientY - rect.top) / localHeight) * 2 + 1
+    }
+
+    const onPointerLeave = () => {
+      blob.uniforms.pointer.value.setScalar(10)
+    }
+
+    container.addEventListener('pointermove', onPointerMove)
+    container.addEventListener('pointerleave', onPointerLeave)
+
+    const clock = new THREE.Clock()
+    const animate = () => {
+      const dt = Math.min(clock.getDelta(), 0.1)
+      globalUniforms.time.value += dt
+      globalUniforms.dTime.value = dt
+      blob.render()
+      renderer.render(scene, camera)
+      rafRef.current = requestAnimationFrame(animate)
+    }
+
+    // Only render while the hero is on screen and the tab is visible
+    let onScreen = true
+    const start = () => {
+      if (rafRef.current || !onScreen || document.hidden) return
+      clock.getDelta()
+      rafRef.current = requestAnimationFrame(animate)
+    }
+    const stop = () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current)
+      rafRef.current = null
+    }
+    const io = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting
+      if (onScreen) start()
+      else stop()
+    })
+    io.observe(container)
+    const onVisibility = () => (document.hidden ? stop() : start())
+    document.addEventListener('visibilitychange', onVisibility)
+
+    fitPlanes(width, height)
+    start()
+
+    const handleResize = () => {
+      const newWidth = Math.max(1, container.clientWidth)
+      const newHeight = Math.max(1, container.clientHeight)
+
+      camera.left = newWidth / -2
+      camera.right = newWidth / 2
+      camera.top = newHeight / 2
+      camera.bottom = newHeight / -2
+      camera.updateProjectionMatrix()
+
+      renderer.setSize(newWidth, newHeight)
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO))
+
+      globalUniforms.aspect.value = newWidth / newHeight
+      blob.resize(newWidth, newHeight)
+      fitPlanes(newWidth, newHeight)
+    }
+
+    window.addEventListener('resize', handleResize)
 
     return () => {
-      mounted = false
-      cancelAnimationFrame(animIdRef.current)
-      if (glintTimerRef.current) clearTimeout(glintTimerRef.current)
-      ro.disconnect()
-      isRunningRef.current = false
-    }
-  }, [reduce])
+      window.removeEventListener('resize', handleResize)
+      container.removeEventListener('pointermove', onPointerMove)
+      container.removeEventListener('pointerleave', onPointerLeave)
 
-  // ── Handlers ───────────────────────────────────────────────────────
-  const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    if (reduce) return
-    const container = containerRef.current
-    if (!container) return
+      io.disconnect()
+      document.removeEventListener('visibilitychange', onVisibility)
+      stop()
 
-    const rect = container.getBoundingClientRect()
-    const cx   = e.clientX - rect.left
-    const cy   = e.clientY - rect.top
-    const prev = prevPosRef.current
-
-    lastMoveRef.current = Date.now()
-
-    if (prev) {
-      const dx   = cx - prev.x
-      const dy   = cy - prev.y
-      const dist = Math.hypot(dx, dy)
-
-      // Suavizar velocidad con lerp
-      velocityRef.current = velocityRef.current * (1 - VELOCITY_SMOOTH) + dist * VELOCITY_SMOOTH
-
-      if (dist > 0) {
-        // Cap calculado una vez antes del loop
-        const dynamicMax = Math.round(
-          Math.min(MIN_PARTICLES + velocityRef.current * VELOCITY_SCALE, MAX_PARTICLES)
-        )
-
-        const steps = Math.max(1, Math.ceil(dist / STEP_PX))
-        for (let s = 0; s < steps; s++) {
-          const t  = s / steps
-          const ix = prev.x + dx * t
-          const iy = prev.y + dy * t
-          const jx = (Math.random() - 0.5) * JITTER
-          const jy = (Math.random() - 0.5) * JITTER
-          const r  = PARTICLE_RADIUS * (0.75 + Math.random() * 0.5)
-          particlesRef.current.push(makeParticle(ix + jx, iy + jy, r))
-          // Eliminar de a UNA por push — nunca un splice masivo
-          if (particlesRef.current.length > dynamicMax) {
-            particlesRef.current.shift()
+      scene.traverse((object) => {
+        if (object instanceof THREE.Mesh) {
+          object.geometry.dispose()
+          if (Array.isArray(object.material)) {
+            object.material.forEach((material) => material.dispose())
+          } else {
+            object.material.dispose()
           }
         }
+      })
+
+      baseTexture.dispose()
+      revealTexture.dispose()
+      blob.dispose()
+
+      if (rendererRef.current) {
+        container.removeChild(rendererRef.current.domElement)
+        rendererRef.current.dispose()
+        rendererRef.current = null
       }
-    } else {
-      velocityRef.current = 0
-      particlesRef.current.push(makeParticle(cx, cy, PARTICLE_RADIUS))
     }
-
-    prevPosRef.current = { x: cx, y: cy }
-    startLoopRef.current()
-  }, [reduce])
-
-  const handleMouseEnter = useCallback(() => {
-    isHoveringRef.current = true
-    lastMoveRef.current   = Date.now()
-  }, [])
-
-  const handleMouseLeave = useCallback(() => {
-    isHoveringRef.current = false
-    prevPosRef.current    = null
-    velocityRef.current   = 0
-  }, [])
-
-  // ── Render ─────────────────────────────────────────────────────────
-  if (fullscreen) {
-    return (
-      <div
-        ref={containerRef}
-        onMouseMove={handleMouseMove}
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
-        className="absolute inset-0 select-none overflow-hidden"
-        style={{ lineHeight: 0 }}
-      >
-        <Image
-          src="/images/hero-base.jpeg"
-          alt="Dario Hernandez"
-          fill
-          priority
-          sizes="100vw"
-          style={{ objectFit: 'cover', objectPosition: 'center top' }}
-          className="select-none pointer-events-none"
-        />
-
-        {reduce && (
-          <Image
-            src="/images/hero-reveal.jpeg"
-            alt=""
-            fill
-            sizes="100vw"
-            style={{
-              objectFit:      'cover',
-              objectPosition: 'center top',
-              opacity:        0,
-              transition:     'opacity 0.5s ease',
-            }}
-            className="hover:opacity-100"
-            aria-hidden
-          />
-        )}
-
-        {!reduce && (
-          <canvas
-            ref={canvasRef}
-            style={{
-              position:      'absolute',
-              inset:         0,
-              width:         '100%',
-              height:        '100%',
-              pointerEvents: 'none',
-            }}
-            aria-hidden
-          />
-        )}
-      </div>
-    )
-  }
+  }, [profile, webglFailed])
 
   return (
-    <div style={{ width: '100%', maxWidth: '480px' }}>
-      <div
-        ref={containerRef}
-        onMouseMove={handleMouseMove}
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
-        className="relative select-none overflow-hidden"
-        style={{
-          borderRadius: '1.25rem',
-          border:       '1px solid oklch(0.65 0.25 195 / 0.35)',
-          boxShadow:    '0 0 0 1px oklch(0.65 0.25 195 / 0.1), 0 24px 60px oklch(0 0 0 / 0.5)',
-          lineHeight:   0,
-        }}
-      >
-        <Image
-          src="/images/hero-base.jpeg"
-          alt="Dario Hernandez"
-          width={1179}
-          height={787}
-          priority
-          sizes="(max-width: 1024px) 100vw, 480px"
-          style={{ width: '100%', height: 'auto', display: 'block' }}
-          className="select-none pointer-events-none"
-        />
-
-        {reduce && (
-          <Image
-            src="/images/hero-reveal.jpeg"
-            alt=""
-            width={1600}
-            height={1074}
-            sizes="(max-width: 1024px) 100vw, 480px"
-            style={{
-              position:       'absolute',
-              inset:          0,
-              width:          '100%',
-              height:         '100%',
-              objectFit:      'cover',
-              objectPosition: 'center top',
-              opacity:        0,
-              transition:     'opacity 0.5s ease',
-            }}
-            className="hover:opacity-100"
-            aria-hidden
-          />
-        )}
-
-        {!reduce && (
-          <canvas
-            ref={canvasRef}
-            style={{
-              position:      'absolute',
-              inset:         0,
-              width:         '100%',
-              height:        '100%',
-              pointerEvents: 'none',
-            }}
-            aria-hidden
-          />
-        )}
-
-        <div
-          className="absolute inset-0 pointer-events-none z-10"
-          style={{
-            background:   'linear-gradient(to top, oklch(0.06 0.01 280 / 0.45) 0%, transparent 30%)',
-            borderRadius: '1.25rem',
-          }}
-          aria-hidden
-        />
-      </div>
+    <div
+      ref={containerRef}
+      className={fullscreen ? 'absolute inset-0 overflow-hidden select-none' : 'relative aspect-[4/5] w-full max-w-md overflow-hidden rounded-2xl'}
+      style={{ touchAction: 'none' }}
+      aria-hidden
+    >
+      {webglFailed && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src="/images/hero-base.jpeg" alt="" className="h-full w-full object-cover" />
+      )}
     </div>
   )
 }

@@ -4,9 +4,37 @@ import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 
 // ─── Timing ───────────────────────────────────────────────────────────────────
-const CHAR_DELAY  = 60
-const HOLD_MS     = 420
-const EXIT_MS     = 750
+const CHAR_DELAY  = 35
+const HOLD_MS     = 200
+const EXIT_MS     = 550
+
+// Solo se muestra en la primera visita de la sesión. El script del <head> marca
+// <html data-loader-seen> antes del primer paint para ocultar el placeholder.
+const SEEN_KEY          = 'loader-seen'
+export const LOADER_DONE_EVENT = 'loading-screen:done'
+
+function loaderAlreadySeen() {
+  return document.documentElement.hasAttribute('data-loader-seen')
+}
+
+// Marca el <html> al terminar: así los componentes que se monten después
+// (navegación interna de vuelta al inicio, Fast Refresh) no esperan un evento que ya pasó
+function markLoaderSeen() {
+  document.documentElement.setAttribute('data-loader-seen', '')
+  try { sessionStorage.setItem(SEEN_KEY, '1') } catch {}
+}
+
+/** true cuando la pantalla de carga ya terminó (o no se mostró en esta sesión). */
+export function useLoaderDone() {
+  const [done, setDone] = useState(false)
+  useEffect(() => {
+    if (loaderAlreadySeen()) { setDone(true); return }
+    const onDone = () => setDone(true)
+    window.addEventListener(LOADER_DONE_EVENT, onDone)
+    return () => window.removeEventListener(LOADER_DONE_EVENT, onDone)
+  }, [])
+  return done
+}
 
 const LOGO_TEXT   = '<Dariohg/>'
 const TOTAL_CHARS = LOGO_TEXT.length
@@ -179,6 +207,7 @@ export function LoadingScreen() {
   const [isDark,       setIsDark]       = useState(true)
 
   useEffect(() => {
+    if (loaderAlreadySeen()) { setIsDone(true); return }
     try {
       const saved = localStorage.getItem('theme') || 'dark'
       setIsDark(saved === 'dark')
@@ -193,18 +222,24 @@ export function LoadingScreen() {
       setTimeout(() => setVisibleChars(i + 1), i * CHAR_DELAY)
     )
 
+    let doneTimer: ReturnType<typeof setTimeout> | undefined
     const exitTimer = setTimeout(() => {
       setIsExiting(true)
-      setTimeout(() => setIsDone(true), EXIT_MS)
+      markLoaderSeen()
+      window.dispatchEvent(new Event(LOADER_DONE_EVENT))
+      doneTimer = setTimeout(() => setIsDone(true), EXIT_MS)
     }, TOTAL_MS)
 
     return () => {
       charTimers.forEach(clearTimeout)
       clearTimeout(exitTimer)
+      clearTimeout(doneTimer)
     }
   }, [mounted])
 
-  if (!mounted || isDone) return null
+  if (isDone) return null
+  // Antes de hidratar: cubre la página para que no se vea un destello del contenido
+  if (!mounted) return <div className="loader-placeholder" aria-hidden />
 
   const theme   = isDark ? DARK_THEME : LIGHT_THEME
   const sepLine = (color: string, delay = 0) => ({

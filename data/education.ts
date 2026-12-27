@@ -2,64 +2,66 @@ import type { Education } from "@/types"
 
 export const education: Education[] = [
   {
-    institution: "Universidad Politecnica De Chiapas",
+    institution: "Universidad Politécnica de Chiapas",
     degree: "Ingeniería en Software",
-    period: "2022 - 2025",
-    description: "Especialización en desarrollo de software",
+    period: "2022 - 2026",
+    description: "Título en trámite",
     type: "degree",
   },
   {
-    institution: "AWS",
-    degree: "AWS Certified Solutions Architect",
-    period: "2023",
-    description: "Certificación profesional en arquitectura de soluciones en AWS",
+    institution: "Google (Coursera)",
+    degree: "Certificado Profesional de Diseño UX de Google",
+    period: "2024",
     type: "certification",
-    badgeId: "0fdd590f-068c-4b66-9bef-c0ea043287bb"
+    description: "Programa profesional de 7 cursos sobre investigación, diseño y prototipado de experiencias de usuario",
+    url: "https://coursera.org/verify/professional-cert/RNS9GPN3XVAH",
   },
   {
-    institution: "Meta",
-    degree: "Meta Front-End Developer Professional Certificate",
+    institution: "AWS Academy",
+    degree: "Cloud Architecting",
+    period: "2024",
+    type: "certification",
+    description: "Diseño de arquitecturas en la nube con servicios de AWS",
+    badgeId: "0fdd590f-068c-4b66-9bef-c0ea043287bb",
+  },
+  {
+    institution: "AWS Academy",
+    degree: "Cloud Security Foundations",
+    period: "2025",
+    type: "certification",
+    description: "Fundamentos de seguridad en la nube de AWS",
+    badgeId: "9e69a03c-e7a3-4de3-8117-c140ac79835b",
+  },
+  {
+    institution: "AWS Academy",
+    degree: "Cloud Operations",
+    period: "2025",
+    type: "certification",
+    description: "Operación, monitoreo y automatización de entornos en AWS",
+    badgeId: "0e2e8ed3-59e1-44c8-8640-945340f11e39",
+  },
+  {
+    institution: "AWS Academy",
+    degree: "Cloud Foundations",
     period: "2022",
     type: "certification",
-    description: "Certificación profesional de desarrollo Front-End de Meta",
-    badgeId: "a7ed99e7-6775-4aff-b56d-f09d89a66230"
+    description: "Conceptos fundamentales de la nube de AWS",
+    badgeId: "a7ed99e7-6775-4aff-b56d-f09d89a66230",
   },
   {
-    institution: "Google",
-    degree: "Google Cloud Professional Cloud Architect",
-    period: "2022",
+    institution: "Cisco NetAcad",
+    degree: "Introduction to Cybersecurity",
+    period: "2025",
     type: "certification",
-    description: "Arquitectura de soluciones en la nube de Google",
-    badgeId: "0e2e8ed3-59e1-44c8-8640-945340f11e39"
+    description: "Fundamentos de ciberseguridad, amenazas y protección de datos",
+    badgeId: "b79edf4b-b648-44a1-b15c-76b562cc120e",
   },
-
   {
-    institution: "Certificación Adicional",
-    degree: "Nombre de la Certificación 4",
-    period: "2023",
+    institution: "Cisco NetAcad",
+    degree: "Operating Systems Basics",
+    period: "2025",
     type: "certification",
-    description: "Descripción de tu cuarta insignia",
-    badgeId: "b79edf4b-b648-44a1-b15c-76b562cc120e"
+    description: "Fundamentos de sistemas operativos",
+    badgeId: "cb966d36-ddbf-46e6-8d23-ea2429005aa5",
   },
-  {
-    institution: "Certificación Adicional",
-    degree: "Nombre de la Certificación 5",
-    period: "2023",
-    type: "certification",
-    description: "Descripción de tu quinta insignia",
-    badgeId: "cb966d36-ddbf-46e6-8d23-ea2429005aa5"
-  },
-
-  /*{
-    institution: "Udemy",
-    degree: "Advanced React Patterns & Performance",
-    period: "2023",
-    type: "course",
-  },
-  {
-    institution: "Frontend Masters",
-    degree: "Complete Intro to Web Development",
-    period: "2021",
-    type: "course",
-  },*/
 ]

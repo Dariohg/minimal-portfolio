@@ -50,7 +50,8 @@ export function ScrollScrub({
         direction === "zoom" ? [0.8, 1] : [1, 1]
     )
 
-    const opacityTransform = useTransform(scrollYProgress, [0, 0.8], [0, 1])
+    // Visible desde que entra en pantalla; el desplazamiento sí usa todo el recorrido
+    const opacityTransform = useTransform(scrollYProgress, [0, 0.25], [0.15, 1])
 
     return (
         <motion.div
