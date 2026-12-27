@@ -7,6 +7,7 @@ import { projects } from "@/data/projects"
 import { Button } from "@/components/ui/button"
 import { ArrowLeft, ExternalLink, Github, Sparkles } from "lucide-react"
 import { motion } from "framer-motion"
+import { PhoneMockup } from "@/components/ui/phone-mockup"
 
 // ─── BannerTextLoop ────────────────────────────────────────────────────────────
 
@@ -219,31 +220,62 @@ export default function ProyectoDetallePage() {
             </div>
           </AnimatedSection>
 
-          {/* ── Image / Banner ── */}
-          <AnimatedSection delay={0.2}>
-            <motion.div
-              className="aspect-video overflow-hidden sketch-border-heavy mb-8 relative bg-muted/80"
-              style={{
-                borderColor: 'oklch(0.72 0.28 320 / 0.4)',
-                boxShadow:   '0 0 30px oklch(0.72 0.28 320 / 0.1), inset 0 0 30px oklch(0.08 0.02 280 / 0.5)',
-              }}
-              whileHover={{ scale: 1.02, boxShadow: '0 0 50px oklch(0.72 0.28 320 / 0.25), inset 0 0 30px oklch(0.08 0.02 280 / 0.5)' }}
-              transition={{ type: 'spring', stiffness: 300 }}
-            >
-              {project.image && typeof project.image === 'string' ? (
-                <Image
-                  src={project.image}
-                  alt={project.title}
-                  width={1200}
-                  height={675}
-                  className="w-full h-full object-cover"
-                  priority
-                />
-              ) : (
-                <BannerTextLoop text={project.title} />
-              )}
-            </motion.div>
-          </AnimatedSection>
+          {/* ── Capturas de la app (si existen, reemplazan al banner) ── */}
+          {project.screens?.length ? (
+            <AnimatedSection delay={0.2}>
+              <div className="mb-10 flex flex-wrap justify-center gap-x-5 gap-y-8">
+                {project.screens.map((screen, idx) => (
+                  <motion.figure
+                    key={screen.src}
+                    className="w-[44%] sm:w-[150px]"
+                    initial={{ opacity: 0, y: 24 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: '-20px' }}
+                    transition={{ duration: 0.45, delay: idx * 0.06, ease: [0.23, 1, 0.32, 1] }}
+                  >
+                    <PhoneMockup
+                      src={screen.src}
+                      alt={`${project.title}: ${screen.label}`}
+                      statusBar={screen.statusBar}
+                      sizes="(min-width: 640px) 150px, 44vw"
+                      priority={idx < 2}
+                    />
+                    <figcaption className="mt-3 text-center text-xs text-muted-foreground">
+                      {screen.label}
+                    </figcaption>
+                  </motion.figure>
+                ))}
+              </div>
+              <p className="-mt-4 mb-10 text-center text-[11px] font-mono uppercase tracking-wider text-muted-foreground/50">
+                Capturas con datos de ejemplo
+              </p>
+            </AnimatedSection>
+          ) : (
+            <AnimatedSection delay={0.2}>
+              <motion.div
+                className="aspect-video overflow-hidden sketch-border-heavy mb-8 relative bg-muted/80"
+                style={{
+                  borderColor: 'oklch(0.72 0.28 320 / 0.4)',
+                  boxShadow:   '0 0 30px oklch(0.72 0.28 320 / 0.1), inset 0 0 30px oklch(0.08 0.02 280 / 0.5)',
+                }}
+                whileHover={{ scale: 1.02, boxShadow: '0 0 50px oklch(0.72 0.28 320 / 0.25), inset 0 0 30px oklch(0.08 0.02 280 / 0.5)' }}
+                transition={{ type: 'spring', stiffness: 300 }}
+              >
+                {project.image && typeof project.image === 'string' ? (
+                  <Image
+                    src={project.image}
+                    alt={project.title}
+                    width={1200}
+                    height={675}
+                    className="w-full h-full object-cover"
+                    priority
+                  />
+                ) : (
+                  <BannerTextLoop text={project.title} />
+                )}
+              </motion.div>
+            </AnimatedSection>
+          )}
 
           {/* ── Action buttons ── */}
           {(project.links.live || project.links.demo || project.links.github) && (

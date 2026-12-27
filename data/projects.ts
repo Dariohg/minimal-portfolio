@@ -16,6 +16,14 @@ export const projects: Project[] = [
     contribution:
         "Diseño y desarrollo completo de la aplicación: arquitectura, base de datos local con Drift, manejo de estado con Riverpod y lógica de negocio.",
     featured: true,
+    // Capturas con un hato de ejemplo (datos ficticios)
+    screens: [
+      { src: "/images/projects/bovara/inicio.webp", label: "Inicio con recordatorios y resumen del hato" },
+      { src: "/images/projects/bovara/inventario.webp", label: "Inventario agrupado por categoría" },
+      { src: "/images/projects/bovara/ficha.webp", label: "Ficha del animal", statusBar: "light" },
+      { src: "/images/projects/bovara/ficha-historial.webp", label: "Historial de vacunas y crías", statusBar: "light" },
+      { src: "/images/projects/bovara/sanidad.webp", label: "Campañas de vacunación por lote" },
+    ],
   },
   {
     id: "emotion-ai",

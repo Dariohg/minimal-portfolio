@@ -664,7 +664,8 @@ html[data-loader-seen] .loader-placeholder {
 .film-grain {
   position: fixed;
   inset: 0;
-  z-index: 99998;
+  /* Debajo de todo el contenido: texturiza solo el fondo, nunca imágenes ni texto */
+  z-index: -1;
   pointer-events: none;
   background-image: url('/textures/grain.png');
   background-size: 200px 200px;

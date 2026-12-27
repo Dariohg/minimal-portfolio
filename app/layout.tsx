@@ -148,7 +148,7 @@ export default function RootLayout({
           </defs>
         </svg>
 
-        {/* Global grain overlay — textura en mosaico, sin feTurbulence ni blend en vivo */}
+        {/* Grano de fondo — textura en mosaico detrás del contenido */}
         <div className="film-grain" aria-hidden="true" />
 
         <LoadingScreen />
