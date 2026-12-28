@@ -2,13 +2,13 @@
 
 import { motion } from 'framer-motion'
 import { education } from '@/data/education'
-import { GraduationCap, Award, BookOpen, Sparkles } from 'lucide-react'
+import { GraduationCap, Award, BookOpen, Sparkles, ExternalLink } from 'lucide-react'
 import { CredlyBadgeModal } from '@/components/CredlyBadgeModal'
 import { TextReveal } from '@/components/ui/text-reveal'
 
 // ─── Helpers ───────────────────────────────────────────────────────────────────
 const EASE = [0.16, 1, 0.3, 1] as const
-const VP   = { once: true, margin: '-60px' as const }
+const VP   = { once: true, margin: '-20px' as const }
 
 function fmtPeriod(p: string) {
   // "2022 - 2025" → "//2022-2025"
@@ -37,7 +37,7 @@ export function Education() {
   return (
     <section
       id="educacion"
-      className="container mx-auto px-4 sm:px-6 py-20 md:py-32 bg-muted/30 graffiti-bg relative"
+      className="container mx-auto px-4 sm:px-6 pt-12 md:pt-16 pb-10 md:pb-14 bg-muted/30 graffiti-bg relative"
     >
       {/* Corner decoration */}
       <div className="absolute top-10 right-8 pointer-events-none" aria-hidden>
@@ -166,7 +166,7 @@ export function Education() {
               <div className="flex items-center gap-2 mb-1">
                 <Award className="w-4 h-4 text-secondary" />
                 <h3 className="font-bold uppercase tracking-wider text-sm text-primary/80">
-                  Certificaciones
+                  Cursos y credenciales
                 </h3>
               </div>
               <p className="text-xs font-mono text-primary/50 uppercase tracking-wider mb-5">
@@ -217,6 +217,17 @@ export function Education() {
                             degree={item.degree}
                             description={item.description}
                           />
+                        </div>
+                      ) : item.url ? (
+                        <div className="flex justify-end">
+                          <a
+                            href={item.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="mt-2 inline-flex items-center py-1 text-base font-medium text-primary hover:underline"
+                          >
+                            Ver Credencial <ExternalLink className="ml-1 w-4 h-4" />
+                          </a>
                         </div>
                       ) : (
                         <p className="text-xs font-mono text-muted-foreground/30 text-right">

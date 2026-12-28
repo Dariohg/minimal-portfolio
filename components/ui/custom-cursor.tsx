@@ -11,22 +11,24 @@ export function CustomCursor() {
     const cursorY = useMotionValue(-100);
 
     // 2. Configuramos la física del "Seguidor" (el círculo grande)
-    const springConfig = { damping: 25, stiffness: 150, mass: 0.5 };
+    const springConfig = { damping: 35, stiffness: 600, mass: 0.3 };
     const springX = useSpring(cursorX, springConfig);
     const springY = useSpring(cursorY, springConfig);
 
     useEffect(() => {
-        // Desactivar en móviles
-        const isTouchDevice = window.matchMedia("(pointer: coarse)").matches;
-        if (isTouchDevice) return;
-
-        setIsVisible(true);
-
-        const moveCursor = (e: MouseEvent) => {
+        // Solo se muestra mientras se usa un mouse: con el dedo (o al cambiar a
+        // vista móvil, o en laptops táctiles) el seguidor se quedaba congelado
+        const moveCursor = (e: PointerEvent) => {
+            if (e.pointerType !== 'mouse') {
+                setIsVisible(false);
+                return;
+            }
             // Actualizamos los valores directamente
             cursorX.set(e.clientX);
             cursorY.set(e.clientY);
+            setIsVisible(true);
         }
+        const hideCursor = () => setIsVisible(false);
 
         const handleMouseOver = (e: MouseEvent) => {
             const target = e.target as HTMLElement;
@@ -42,12 +44,16 @@ export function CustomCursor() {
             setIsHovering(!!isInteractive);
         };
 
-        window.addEventListener("mousemove", moveCursor);
+        window.addEventListener("pointermove", moveCursor);
+        window.addEventListener("pointerdown", moveCursor);
         window.addEventListener("mouseover", handleMouseOver);
+        document.documentElement.addEventListener("mouseleave", hideCursor);
 
         return () => {
-            window.removeEventListener("mousemove", moveCursor);
+            window.removeEventListener("pointermove", moveCursor);
+            window.removeEventListener("pointerdown", moveCursor);
             window.removeEventListener("mouseover", handleMouseOver);
+            document.documentElement.removeEventListener("mouseleave", hideCursor);
         }
     }, [cursorX, cursorY]);
 

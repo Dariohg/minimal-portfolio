@@ -5,23 +5,17 @@ import {
   motion,
   useScroll,
   useTransform,
-  useReducedMotion,
 } from 'framer-motion'
 import { experiences } from '@/data/experience'
+import { useSafeReducedMotion } from '@/hooks/use-safe-reduced-motion'
 
 // ─── Constants ─────────────────────────────────────────────────────────────────
 const EASE = [0.16, 1, 0.3, 1] as const
-const VP   = { once: true, margin: '-60px' as const }
+const VP   = { once: true, margin: '-20px' as const }
 
 // ─── Helpers ───────────────────────────────────────────────────────────────────
 function formatPeriod(p: string) {
   return '//' + p.replace(' - ', '—').toUpperCase()
-}
-
-function typeLabel(type: string): { text: string; cls: string } {
-  if (type === 'full-time') return { text: 'CONTRATO PERMANENTE',    cls: 'bg-secondary/10 text-secondary border-secondary/30' }
-  if (type === 'contract')  return { text: 'CONTRATO TEMPORAL',      cls: 'bg-accent/10 text-accent border-accent/30' }
-  return                           { text: 'OPERACIÓN INDEPENDIENTE', cls: 'bg-primary/10 text-primary border-primary/30' }
 }
 
 // ─── Variants ──────────────────────────────────────────────────────────────────
@@ -59,14 +53,12 @@ function ExperienceCard({
   const ref     = useRef<HTMLDivElement>(null)
   const [hovered, setHovered] = useState(false)
 
-  const label = typeLabel(exp.type)
   const num   = String(index + 1).padStart(2, '0')
 
   // Subtle scale-in driven by how far the card has scrolled into view
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ['start end', 'end end'],
-    layoutEffect: false,
   })
   const stickyScale   = useTransform(scrollYProgress, [0, 1], [0.97, 1])
   const stickyOpacity = useTransform(scrollYProgress, [0, 0.4], [0.6, 1])
@@ -83,10 +75,10 @@ function ExperienceCard({
     >
       {/* Entry animation */}
       <motion.div
-        initial={reduce ? false : { opacity: 0, y: 60, filter: 'blur(4px)' }}
-        whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-        viewport={{ once: true, amount: 0.15 }}
-        transition={{ duration: 0.8, delay: index * 0.15, ease: EASE }}
+        initial={reduce ? false : { opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.1 }}
+        transition={{ duration: 0.5, delay: index * 0.08, ease: EASE }}
       >
         {/* Scroll-driven scale as card enters sticky zone */}
         <motion.div
@@ -129,9 +121,6 @@ function ExperienceCard({
                 <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
                   <span className="text-xs font-mono text-primary/50 tracking-wider">
                     CONTRATO #{num}
-                  </span>
-                  <span className={`sketch-border text-xs font-mono px-2 py-0.5 ${label.cls}`}>
-                    {label.text}
                   </span>
                 </div>
 
@@ -216,11 +205,11 @@ function ExperienceCard({
 
 // ─── Main component ─────────────────────────────────────────────────────────────
 export function Experience() {
-  const reduce = useReducedMotion()
+  const reduce = useSafeReducedMotion()
   const n = experiences.length
 
   return (
-    <section id="experiencia" className="container mx-auto px-4 sm:px-6 py-20 md:py-32 overflow-hidden relative">
+    <section id="experiencia" className="container mx-auto px-4 sm:px-6 pt-16 md:pt-24 pb-8 md:pb-10 overflow-hidden relative">
       <div className="max-w-[900px] mx-auto">
 
         {/* ── Section header ── */}
@@ -240,10 +229,10 @@ export function Experience() {
 
             <motion.h2
               className="text-4xl sm:text-5xl font-bold font-[family-name:var(--font-caveat)] neon-magenta leading-tight"
-              initial={reduce ? false : { opacity: 0, x: -40 }}
+              initial={reduce ? false : { opacity: 0, x: -20 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={VP}
-              transition={{ duration: 0.7, ease: EASE }}
+              transition={{ duration: 0.45, ease: EASE }}
             >
               EXPERIENCIA
             </motion.h2>
@@ -273,7 +262,7 @@ export function Experience() {
         </div>
 
         {/* Spacer so last sticky card clears the section bottom */}
-        {!reduce && <div style={{ height: `${(n - 1) * 24 + 80}px` }} />}
+        {!reduce && <div style={{ height: `${(n - 1) * 24}px` }} />}
 
       </div>
     </section>

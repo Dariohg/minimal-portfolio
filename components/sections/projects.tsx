@@ -3,177 +3,133 @@
 import Link from "next/link"
 import { featuredProjects } from "@/data/projects"
 import { Button } from "@/components/ui/button"
-import { useRef, useEffect, useState } from "react"
-import {
-  motion,
-  useInView,
-  useMotionValue,
-  useScroll,
-  useTransform,
-} from "framer-motion"
-import { ProjectCardBanner } from "@/components/ui/project-card-banner"
-import { ProjectsBanner } from "@/components/ui/projects-banner"
+import { motion } from "framer-motion"
 import { ArrowRight, Github, ExternalLink } from "lucide-react"
+import { PhoneMockup } from "@/components/ui/phone-mockup"
 
 type Project = (typeof featuredProjects)[number]
 
-const VERT_MARGIN = 8   // vh from top/bottom (card sits at top: 8vh)
-const CARD_HEIGHT = 100 - VERT_MARGIN * 2  // 84vh
-const COLLAPSE_RANGE = 3500  // px — how long to fully collapse
+// Tres capturas en abanico; se abren un poco al pasar el mouse por la tarjeta
+function PhoneFan({ project }: { project: Project }) {
+  const [front, left, right] = project.screens ?? []
+  if (!front) return null
+  const side = "absolute top-1/2 w-[36%] max-w-[175px] transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)]"
 
-// ─── Sticky project card (Skiper34-style) ─────────────────────────────────────
+  return (
+    <div className="relative mx-auto h-[400px] w-full max-w-[480px] sm:h-[470px]">
+      {left && (
+        <div className={`${side} left-1/2 -translate-x-[110%] -translate-y-[46%] -rotate-[8deg] group-hover:-translate-x-[122%] group-hover:-rotate-[11deg]`}>
+          <PhoneMockup src={left.src} alt={`${project.title}: ${left.label}`} statusBar={left.statusBar} sizes="175px" />
+        </div>
+      )}
+      {right && (
+        <div className={`${side} left-1/2 translate-x-[10%] -translate-y-[46%] rotate-[8deg] group-hover:translate-x-[22%] group-hover:rotate-[11deg]`}>
+          <PhoneMockup src={right.src} alt={`${project.title}: ${right.label}`} statusBar={right.statusBar} sizes="175px" />
+        </div>
+      )}
+      <div className="absolute left-1/2 top-1/2 z-10 w-[42%] max-w-[205px] -translate-x-1/2 -translate-y-1/2 transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:-translate-y-[53%]">
+        <PhoneMockup src={front.src} alt={`${project.title}: ${front.label}`} statusBar={front.statusBar} sizes="205px" />
+      </div>
+    </div>
+  )
+}
 
-function StickyProjectCard({ project, index }: { project: Project; index: number }) {
-  const container  = useRef<HTMLDivElement>(null)
-  const [maxScrollY, setMaxScrollY] = useState(Infinity)
-
-  const rotation = useMotionValue(0)
-  const scale    = useMotionValue(1)
-  const negRot   = useTransform(rotation, v => -v)
-
-  // scrollY tracks absolute window scroll (target only affects scrollYProgress)
-  const { scrollY } = useScroll()
-
-  // fires once when the card's top edge reaches VERT_MARGIN% from viewport top
-  const isInView = useInView(container, {
-    margin: `0px 0px -${100 - VERT_MARGIN}% 0px`,
-    once: true,
-  })
-
-  // collapse animation driven by how far past capture point we are
-  useEffect(() => {
-    return scrollY.on("change", (y) => {
-      if (y > maxScrollY) {
-        const progress = Math.max(0, 1 - (y - maxScrollY) / COLLAPSE_RANGE)
-        scale.set(progress)
-        rotation.set((1 - progress) * 12)
-      } else {
-        scale.set(1)
-        rotation.set(0)
-      }
-    })
-  }, [maxScrollY, scale, rotation, scrollY])
-
-  // capture scroll position when card first reaches its sticky resting spot
-  useEffect(() => {
-    if (isInView) setMaxScrollY(scrollY.get())
-  }, [isInView, scrollY])
-
+function ProjectSplitCard({ project, index }: { project: Project; index: number }) {
   const accentColors = [
     {
-      text:   'oklch(0.65 0.25 195)',
-      border: 'oklch(0.65 0.25 195 / 0.55)',
-      glow:   'oklch(0.65 0.25 195 / 0.12)',
+      text: "oklch(0.65 0.25 195)",
+      border: "oklch(0.65 0.25 195 / 0.55)",
+      glow: "oklch(0.65 0.25 195 / 0.16)",
     },
     {
-      text:   'oklch(0.72 0.28 320)',
-      border: 'oklch(0.72 0.28 320 / 0.55)',
-      glow:   'oklch(0.72 0.28 320 / 0.12)',
+      text: "oklch(0.72 0.28 320)",
+      border: "oklch(0.72 0.28 320 / 0.55)",
+      glow: "oklch(0.72 0.28 320 / 0.16)",
     },
   ]
   const a = accentColors[index % accentColors.length]
+  const reverse = index % 2 !== 0
 
   return (
     <motion.div
-      ref={container}
-      className="sticky"
-      style={{
-        scale,
-        rotate:       rotation,
-        top:          `${VERT_MARGIN}vh`,
-        height:       `${CARD_HEIGHT}vh`,
-        zIndex:       index + 1,
-        borderRadius: '1.5rem',
-        willChange:   'transform',
-      }}
+      initial={{ opacity: 0, y: 28 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-20px" }}
+      transition={{ duration: 0.45, ease: [0.23, 1, 0.32, 1] }}
+      className="relative"
     >
-      {/* counter-rotate inner content so text stays level */}
-      <motion.div style={{ rotate: negRot }} className="w-full h-full">
+      <article
+        className="group relative isolate overflow-hidden rounded-[1.6rem] border bg-card/85 backdrop-blur-sm"
+        style={{ borderColor: a.border }}
+      >
         <div
-          className="w-full h-full flex flex-col md:flex-row overflow-hidden"
+          className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full blur-3xl"
+          style={{ background: a.glow }}
+          aria-hidden
+        />
+        <div
+          className={`grid gap-0 md:grid-cols-2 ${reverse ? "md:[&>*:first-child]:order-2 md:[&>*:last-child]:order-1" : ""}`}
           style={{
-            background:   'var(--card)',
-            border:       `1px solid ${a.border}`,
-            borderLeft:   `4px solid ${a.text}`,
-            borderRadius: '1.5rem',
-            boxShadow:    `0 0 0 1px ${a.border}, 0 28px 64px oklch(0 0 0 / 0.45)`,
+            boxShadow: `0 24px 56px oklch(0 0 0 / 0.35), inset 0 0 0 1px ${a.border.replace("0.55)", "0.2)")}`,
           }}
         >
-          {/* ── Left: text ── */}
-          <div className="relative z-10 flex flex-col justify-center p-8 md:p-12 lg:p-16 gap-5 w-full md:w-[55%] overflow-hidden">
-
-            {/* Background number */}
+          <div className="relative flex flex-col justify-between gap-6 p-7 md:p-10 lg:p-12">
             <span
-              className="absolute bottom-0 left-3 text-[20vw] font-bold font-[family-name:var(--font-caveat)] leading-none select-none pointer-events-none"
+              className="pointer-events-none absolute bottom-0 right-4 text-[28vw] md:text-[11rem] font-bold leading-none font-[family-name:var(--font-caveat)]"
               style={{ color: a.glow }}
               aria-hidden
             >
-              {String(index + 1).padStart(2, '0')}
+              {String(index + 1).padStart(2, "0")}
             </span>
 
-            {/* Category badge */}
-            <div className="relative flex items-center gap-3">
+            <div className="relative z-10 flex items-center gap-3">
               <div className="h-px w-8 shrink-0" style={{ background: a.text }} />
               <span
                 className="text-xs font-mono uppercase tracking-widest"
                 style={{
-                  color:        a.text,
-                  border:       `1px solid ${a.border}`,
-                  padding:      '1px 8px',
-                  borderRadius: '2px',
+                  color: a.text,
+                  border: `1px solid ${a.border}`,
+                  padding: "2px 9px",
+                  borderRadius: "2px",
                 }}
               >
                 {project.category}
               </span>
             </div>
 
-            {/* Title */}
             <h3
-              className="relative text-3xl sm:text-4xl xl:text-5xl font-bold font-[family-name:var(--font-caveat)] leading-tight"
-              style={{ color: a.text, textShadow: `0 0 24px ${a.text}` }}
+              className="relative z-10 text-3xl sm:text-4xl xl:text-5xl font-bold leading-[0.95] font-[family-name:var(--font-caveat)]"
+              style={{ color: a.text }}
             >
               {project.title}
             </h3>
 
-            {/* Description */}
-            <p className="relative text-muted-foreground text-sm md:text-base leading-relaxed line-clamp-3">
+            <p className="relative z-10 max-w-xl text-sm leading-relaxed text-muted-foreground md:text-base">
               {project.description}
             </p>
 
-            {/* Stack tags */}
-            <div className="relative flex flex-wrap gap-2">
-              {project.stack.slice(0, 5).map((tech, i) => (
+            <div className="relative z-10 flex flex-wrap gap-2">
+              {project.stack.slice(0, 5).map((tech) => (
                 <span
-                  key={i}
-                  className="px-3 py-1 bg-background/60 text-xs font-mono text-muted-foreground"
-                  style={{
-                    border:       `1px solid ${a.border.replace('0.55)', '0.2)')}`,
-                    borderRadius: '2px',
-                  }}
+                  key={`${project.id}-${tech}`}
+                  className="rounded-[3px] border px-3 py-1 text-xs uppercase tracking-wide text-muted-foreground"
+                  style={{ borderColor: a.border.replace("0.55)", "0.24)") }}
                 >
                   {tech}
                 </span>
               ))}
-              {project.stack.length > 5 && (
-                <span
-                  className="px-3 py-1 text-xs font-mono"
-                  style={{
-                    color:        a.text,
-                    border:       `1px solid ${a.border.replace('0.55)', '0.15)')}`,
-                    borderRadius: '2px',
-                  }}
-                >
-                  +{project.stack.length - 5}
-                </span>
-              )}
             </div>
 
-            {/* Action buttons */}
-            <div className="relative flex flex-wrap items-center gap-3 pt-1">
+            <div className="relative z-10 flex flex-wrap items-center gap-3 pt-2">
               <Link href={`/proyectos/${project.id}`}>
                 <Button
-                  className="sketch-border-heavy h-11 px-6 bg-primary text-primary-foreground font-semibold"
-                  style={{ boxShadow: `0 0 14px ${a.text}` }}
+                  className="h-11 rounded-md px-6 font-semibold"
+                  style={{
+                    background: a.text,
+                    color: "oklch(0.08 0.02 280)",
+                    boxShadow: `0 0 0 1px ${a.border}, 0 0 24px ${a.glow}`,
+                    transition: "transform 160ms var(--ease-zaun)",
+                  }}
                 >
                   Ver Detalles
                   <ArrowRight className="ml-2 w-4 h-4" />
@@ -185,7 +141,7 @@ function StickyProjectCard({ project, index }: { project: Project; index: number
                   <Button
                     variant="outline"
                     size="icon"
-                    className="sketch-border w-11 h-11"
+                    className="h-11 w-11 rounded-md"
                     style={{ borderColor: a.border, color: a.text }}
                   >
                     <Github className="w-4 h-4" />
@@ -198,7 +154,7 @@ function StickyProjectCard({ project, index }: { project: Project; index: number
                   <Button
                     variant="outline"
                     size="icon"
-                    className="sketch-border w-11 h-11"
+                    className="h-11 w-11 rounded-md"
                     style={{ borderColor: a.border, color: a.text }}
                   >
                     <ExternalLink className="w-4 h-4" />
@@ -208,63 +164,111 @@ function StickyProjectCard({ project, index }: { project: Project; index: number
             </div>
           </div>
 
-          {/* ── Right: visual banner (desktop only) ── */}
           <div
-            className="relative hidden md:block w-[45%] overflow-hidden shrink-0"
+            className="relative min-h-[260px] md:min-h-full"
             style={{
-              clipPath:   'polygon(8% 0, 100% 0, 100% 100%, 0 100%)',
-              marginLeft: '-3%',
-              borderLeft: `1px dashed ${a.border.replace('0.55)', '0.12)')}`,
+              clipPath: reverse
+                ? "polygon(0 0, 100% 0, 92% 100%, 0 100%)"
+                : "polygon(8% 0, 100% 0, 100% 100%, 0 100%)",
+              borderLeft: reverse ? "none" : `1px dashed ${a.border.replace("0.55)", "0.2)")}`,
+              borderRight: reverse ? `1px dashed ${a.border.replace("0.55)", "0.2)")}` : "none",
             }}
           >
-            <ProjectCardBanner title={project.title} />
-            {/* accent radial overlay */}
             <div
               className="absolute inset-0 pointer-events-none"
-              style={{ background: `radial-gradient(ellipse at center, ${a.glow} 0%, transparent 70%)` }}
+              style={{
+                background: reverse
+                  ? `linear-gradient(110deg, ${a.glow} 0%, transparent 58%)`
+                  : `linear-gradient(250deg, ${a.glow} 0%, transparent 58%)`,
+              }}
             />
+            {project.screens?.length ? (
+              <div className="relative z-10 flex h-full items-center bg-muted/10 px-4 py-8 md:px-6">
+                <PhoneFan project={project} />
+              </div>
+            ) : (
+              <div className="relative z-10 flex h-full flex-col justify-between gap-6 bg-muted/10 p-7 md:p-10">
+                <div className="space-y-3">
+                  <span
+                    className="inline-flex rounded-[3px] border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.22em]"
+                    style={{ color: a.text, borderColor: a.border }}
+                  >
+                    Resumen Técnico
+                  </span>
+                  <h4 className="text-2xl font-[family-name:var(--font-caveat)] leading-tight" style={{ color: a.text }}>
+                    {project.title}
+                  </h4>
+                  <p className="text-sm leading-relaxed text-muted-foreground md:text-base">
+                    {project.contribution}
+                  </p>
+                </div>
+
+                <div className="space-y-4">
+                  <div className="flex flex-wrap gap-2">
+                    {project.stack.map((tech) => (
+                      <span
+                        key={`${project.id}-split-${tech}`}
+                        className="rounded-[3px] border px-2.5 py-1 text-[10px] uppercase tracking-wide text-muted-foreground"
+                        style={{ borderColor: a.border.replace("0.55)", "0.2)") }}
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </div>
-      </motion.div>
+      </article>
     </motion.div>
   )
 }
 
-// ─── Projects section ─────────────────────────────────────────────────────────
-
 export function Projects() {
   return (
-    <section id="proyectos" className="overflow-hidden">
-      {/* Banner header */}
-      <div className="container mx-auto px-4 sm:px-6 pt-20 pb-[8vh]">
-        <div className="max-w-6xl mx-auto">
-          <ProjectsBanner
-            title="Proyectos Destacados"
-            subtitle="Una selección de mis trabajos más recientes."
-          />
+    <section id="proyectos" className="relative overflow-hidden py-24 md:py-28">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-primary/20" />
+
+      <div className="container mx-auto px-4 sm:px-6">
+        <div className="mx-auto mb-12 max-w-6xl">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-20px" }}
+            transition={{ duration: 0.55, ease: [0.23, 1, 0.32, 1] }}
+            className="space-y-4"
+          >
+            <span className="inline-flex rounded-full border border-primary/25 px-4 py-1 text-[11px] font-semibold uppercase tracking-[0.26em] text-primary/80">
+              Proyectos
+            </span>
+            <h2 className="text-balance text-4xl font-bold leading-[0.9] font-[family-name:var(--font-caveat)] text-foreground sm:text-5xl md:text-6xl">
+              Construidos para impacto,
+              <br />
+              no solo para demo.
+            </h2>
+            <p className="max-w-2xl text-base text-muted-foreground md:text-lg">
+              Proyectos personales donde llevo una idea de principio a fin: arquitectura, interfaz y lógica de negocio.
+            </p>
+          </motion.div>
         </div>
       </div>
 
-      {/* Sticky card stack */}
-      <div
-        className="px-4 sm:px-6 lg:px-12 xl:px-20 flex flex-col"
-        style={{ gap: '10vh', paddingBottom: '20vh' }}
-      >
+      <div className="mx-auto mt-12 flex w-full max-w-7xl flex-col gap-10 px-4 sm:px-6 lg:px-10">
         {featuredProjects.map((project, i) => (
-          <StickyProjectCard key={project.id} project={project} index={i} />
+          <ProjectSplitCard key={project.id} project={project} index={i} />
         ))}
       </div>
 
-      {/* CTA */}
-      <div className="py-20 text-center">
+      <div className="pb-6 pt-20 text-center">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-60px' }}
+          viewport={{ once: true, margin: '-20px' }}
           transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
         >
           <Link href="/proyectos">
-            <Button size="lg" className="sketch-box font-[family-name:var(--font-caveat)] text-lg">
+            <Button size="lg" className="text-lg font-[family-name:var(--font-caveat)]">
               Ver Todos los Proyectos
             </Button>
           </Link>

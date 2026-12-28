@@ -381,8 +381,9 @@
      ARCANE ANIMATIONS — new
      ============================================================ */
   @keyframes hextech-pulse {
-    0%, 100% { opacity: 0.6; filter: blur(0px); }
-    50% { opacity: 1; filter: blur(1px); }
+    /* Solo opacidad: animar filter obliga a repintar en cada frame */
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
   }
 
   @keyframes graffiti-flicker {
@@ -639,4 +640,59 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ============================================================
+   LOADING SCREEN — placeholder previo a la hidratación
+   ============================================================ */
+.loader-placeholder {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: oklch(0.08 0.02 280);
+}
+html:not(.dark) .loader-placeholder {
+  background: oklch(0.97 0.008 80);
+}
+html[data-loader-seen] .loader-placeholder {
+  display: none;
+}
+
+/* ============================================================
+   FILM GRAIN — textura en mosaico (sin filtros ni blend en vivo)
+   ============================================================ */
+.film-grain {
+  position: fixed;
+  inset: 0;
+  /* Debajo de todo el contenido: texturiza solo el fondo, nunca imágenes ni texto */
+  z-index: -1;
+  pointer-events: none;
+  background-image: url('/textures/grain.png');
+  background-size: 200px 200px;
+  opacity: 0.05;
+}
+html:not(.dark) .film-grain {
+  opacity: 0.035;
+}
+
+/* ============================================================
+   HERO — el retrato es oscuro en ambos temas: conserva el neón
+   ============================================================ */
+html:not(.dark) .hero-neon .neon-magenta {
+  color: oklch(0.72 0.28 320);
+  text-shadow:
+    0 0 7px oklch(0.72 0.28 320 / 0.8),
+    0 0 15px oklch(0.72 0.28 320 / 0.5);
+}
+html:not(.dark) .hero-neon .neon-cyan {
+  color: oklch(0.65 0.25 195);
+  text-shadow:
+    0 0 7px oklch(0.65 0.25 195 / 0.8),
+    0 0 15px oklch(0.65 0.25 195 / 0.5);
+}
+html:not(.dark) .hero-neon .subtitle-glow {
+  text-shadow: 0 0 20px oklch(0.65 0.25 195 / 0.4);
+}
+html:not(.dark) .hero-neon .text-primary {
+  color: oklch(0.72 0.28 320);
 }

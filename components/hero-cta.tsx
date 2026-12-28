@@ -3,7 +3,8 @@
 import { Button } from "@/components/ui/button"
 import { Download, Mail, ArrowDown } from "lucide-react"
 import Link from "next/link"
-import { motion, useReducedMotion, type Variants } from "framer-motion"
+import { motion, type Variants } from "framer-motion"
+import { useSafeReducedMotion } from "@/hooks/use-safe-reduced-motion"
 
 const fadeUp = (delay: number): Variants => ({
   hidden: { opacity: 0, y: 24, filter: 'blur(6px)' },
@@ -27,14 +28,14 @@ const buttonItem: Variants = {
 }
 
 export function HeroCTA() {
-  const reduce = useReducedMotion()
+  const reduce = useSafeReducedMotion()
 
   const descVariants = reduce
     ? { hidden: { opacity: 0 }, visible: { opacity: 1, transition: { duration: 0 } } }
     : fadeUp(0.1)
 
   return (
-    <section className="container mx-auto px-4 sm:px-6 py-20 md:py-28">
+    <section className="container mx-auto px-4 sm:px-6 py-14 md:py-20">
       <div className="max-w-2xl mx-auto text-center">
 
         {/* Párrafo */}
@@ -43,7 +44,7 @@ export function HeroCTA() {
           variants={descVariants}
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, margin: '-60px' }}
+          viewport={{ once: true, margin: '-20px' }}
         >
           Me especializo en construir interfaces de usuario
           <span className="relative inline-block px-2 mx-1 font-semibold neon-magenta">
@@ -57,12 +58,12 @@ export function HeroCTA() {
         {/* Botones */}
         <motion.div
           className="flex flex-wrap justify-center gap-4"
-          variants={reduce ? undefined : buttonContainer}
+          variants={buttonContainer}
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, margin: '-60px' }}
+          viewport={{ once: true, margin: '-20px' }}
         >
-          <motion.div variants={reduce ? undefined : buttonItem}>
+          <motion.div variants={buttonItem}>
             <Link href="#proyectos">
               <Button
                 size="lg"
@@ -74,7 +75,7 @@ export function HeroCTA() {
             </Link>
           </motion.div>
 
-          <motion.div variants={reduce ? undefined : buttonItem}>
+          <motion.div variants={buttonItem}>
             <Button
               size="lg"
               variant="outline"
@@ -88,7 +89,7 @@ export function HeroCTA() {
             </Button>
           </motion.div>
 
-          <motion.div variants={reduce ? undefined : buttonItem}>
+          <motion.div variants={buttonItem}>
             <Link href="#contacto">
               <Button
                 size="lg"

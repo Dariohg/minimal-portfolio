@@ -2,7 +2,7 @@
 'use client'
 
 import { Button } from "@/components/ui/button"
-import { Mail, Github, Linkedin, Twitter } from "lucide-react"
+import { Mail, Github, Linkedin } from "lucide-react"
 import React, { useState } from "react"
 import { motion } from "framer-motion"
 import {
@@ -18,7 +18,7 @@ import {
 import { ContactForm } from "@/components/contact-form"
 
 const EASE = [0.16, 1, 0.3, 1] as const
-const VP   = { once: true, margin: '-60px' as const }
+const VP   = { once: true, margin: '-20px' as const }
 
 const socialLinks = [
   {
@@ -34,13 +34,6 @@ const socialLinks = [
     label: 'LinkedIn',
     hoverColor: '#0077b5',
     hoverGlow:  '0 0 10px #0077b5aa',
-  },
-  {
-    href:  'https://twitter.com',
-    icon:  Twitter,
-    label: 'Twitter',
-    hoverColor: '#1da1f2',
-    hoverGlow:  '0 0 10px #1da1f2aa',
   },
 ]
 
@@ -79,7 +72,7 @@ export function Contact() {
   const [open, setOpen] = useState(false)
 
   return (
-    <section id="contacto" className="container mx-auto px-6 py-20 md:py-32">
+    <section id="contacto" className="container mx-auto px-6 pt-12 md:pt-16 pb-14 md:pb-20">
       <div className="max-w-2xl mx-auto text-center">
 
         {/* Section label */}
@@ -107,7 +100,7 @@ export function Contact() {
         </div>
 
         {/* Description */}
-        <p className="text-lg text-muted-foreground mb-12 text-balance">
+        <p className="text-lg text-muted-foreground mb-8 text-balance">
           Si tienes un proyecto en mente o simplemente quieres charlar, no dudes en contactarme.
         </p>
 
@@ -115,7 +108,7 @@ export function Contact() {
         <Drawer open={open} onOpenChange={setOpen}>
           <DrawerTrigger asChild>
             <motion.div
-              className="inline-block mb-12"
+              className="inline-block mb-10"
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               transition={{ type: 'spring', stiffness: 300, damping: 20 }}

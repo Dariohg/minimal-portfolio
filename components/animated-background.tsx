@@ -74,8 +74,6 @@ interface Brushstroke {
   strokeWidth: number
   color: string
   filled: boolean
-  animDuration: number
-  animDelay: number
 }
 
 // Paths in viewBox="0 0 100 100" coordinate space (percent of screen)
@@ -83,27 +81,22 @@ const BRUSHSTROKES: Brushstroke[] = [
   {
     path: 'M 85 5 C 88 8, 92 12, 90 18 C 88 24, 84 20, 86 26 C 88 32, 93 28, 91 35',
     strokeWidth: 4, color: 'oklch(0.72 0.28 320 / 0.06)', filled: false,
-    animDuration: 12, animDelay: 0,
   },
   {
     path: 'M 3 45 C 5 43, 8 44, 10 42 C 12 40, 11 43, 14 41',
     strokeWidth: 6, color: 'oklch(0.65 0.25 195 / 0.05)', filled: false,
-    animDuration: 18, animDelay: 3,
   },
   {
     path: 'M 20 88 C 22 85, 28 86, 30 88 C 32 90, 28 92, 25 91 C 22 90, 21 92, 20 88 Z',
     strokeWidth: 0, color: 'oklch(0.58 0.22 285 / 0.06)', filled: true,
-    animDuration: 20, animDelay: 7,
   },
   {
     path: 'M 55 2 C 57 5, 60 4, 62 7 C 64 10, 61 12, 63 15 C 65 18, 68 16, 67 20',
     strokeWidth: 3, color: 'oklch(0.65 0.25 195 / 0.04)', filled: false,
-    animDuration: 15, animDelay: 5,
   },
   {
     path: 'M 92 55 C 95 57, 97 60, 96 64 C 95 68, 92 66, 93 70 Z',
     strokeWidth: 0, color: 'oklch(0.72 0.28 320 / 0.05)', filled: true,
-    animDuration: 22, animDelay: 10,
   },
 ]
 
@@ -120,17 +113,22 @@ const SKETCH_LINES: SketchLine[] = [
 ]
 
 // ─── Canvas init ───────────────────────────────────────────────────────────────
+// The blobs are pure diffuse color, so the canvas renders at 1/CANVAS_SCALE of the
+// viewport and the browser's upscaling does the blur (no per-frame ctx.filter).
+const CANVAS_SCALE = 8
+const BLOB_BLUR    = 120 / CANVAS_SCALE
+const FRAME_MS     = 1000 / 30 // slow drift — 30fps is indistinguishable
+
 function initCanvas(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
-  // DPR max 1 — diffuse 120px blurs don't benefit from high resolution
-  canvas.width        = window.innerWidth
-  canvas.height       = window.innerHeight
+  canvas.width        = Math.ceil(window.innerWidth  / CANVAS_SCALE)
+  canvas.height       = Math.ceil(window.innerHeight / CANVAS_SCALE)
   canvas.style.width  = `${window.innerWidth}px`
   canvas.style.height = `${window.innerHeight}px`
-  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  ctx.setTransform(1 / CANVAS_SCALE, 0, 0, 1 / CANVAS_SCALE, 0, 0)
 }
 
 // ─── Oil canvas hook ───────────────────────────────────────────────────────────
-function useOilCanvas(ref: React.RefObject<HTMLCanvasElement>, reduced: boolean, isDark: boolean) {
+function useOilCanvas(ref: React.RefObject<HTMLCanvasElement | null>, reduced: boolean, isDark: boolean) {
   useEffect(() => {
     const canvas = ref.current
     if (!canvas) return
@@ -146,7 +144,7 @@ function useOilCanvas(ref: React.RefObject<HTMLCanvasElement>, reduced: boolean,
     const blobAlpha  = (b: OilBlob) => isDark ? b.alpha : b.alpha * 0.30
 
     if (reduced) {
-      ctx.filter = 'blur(120px)'
+      ctx.filter = `blur(${BLOB_BLUR}px)`
       OIL_BLOBS.forEach(b => {
         const x = b.ox * window.innerWidth
         const y = b.oy * window.innerHeight
@@ -163,13 +161,18 @@ function useOilCanvas(ref: React.RefObject<HTMLCanvasElement>, reduced: boolean,
       return () => window.removeEventListener('resize', onResize)
     }
 
-    let t = 0, raf: number
+    let t = 0, raf = 0, last = 0
 
-    const draw = () => {
+    const draw = (now: number) => {
+      raf = requestAnimationFrame(draw)
+      if (now - last < FRAME_MS) return
+      // Keep the drift speed of the original 60fps loop
+      t += Math.min(4, Math.round((now - last) / (1000 / 60)) || 1)
+      last = now
+
       const W = window.innerWidth
       const H = window.innerHeight
       ctx.clearRect(0, 0, W, H)
-      ctx.filter = 'blur(120px)'
 
       OIL_BLOBS.forEach(b => {
         const bx = b.ox * W + Math.sin(t * b.speedX + b.phase) * W * 0.15
@@ -185,14 +188,19 @@ function useOilCanvas(ref: React.RefObject<HTMLCanvasElement>, reduced: boolean,
         drawIrregularBlob(ctx, bx, by, b.radius, b.wobble, t)
         ctx.fill()
       })
-
-      ctx.filter = 'none'
-      t++
-      raf = requestAnimationFrame(draw)
     }
 
-    draw()
-    return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', onResize) }
+    const start = () => { if (!raf) raf = requestAnimationFrame(draw) }
+    const stop  = () => { cancelAnimationFrame(raf); raf = 0 }
+    const onVisibility = () => (document.hidden ? stop() : start())
+    document.addEventListener('visibilitychange', onVisibility)
+    start()
+
+    return () => {
+      stop()
+      document.removeEventListener('visibilitychange', onVisibility)
+      window.removeEventListener('resize', onResize)
+    }
   }, [ref, reduced, isDark])
 }
 
@@ -207,8 +215,8 @@ function ParallaxFloat({
   smoothY: MotionValue<number>
   children: React.ReactNode
 }) {
-  const tx = useTransform(smoothX, (x) => (x - (typeof window !== 'undefined' ? window.innerWidth  : 0) / 2) * parallax)
-  const ty = useTransform(smoothY, (y) => (y - (typeof window !== 'undefined' ? window.innerHeight : 0) / 2) * parallax)
+  const tx = useTransform(smoothX, (x) => x * parallax)
+  const ty = useTransform(smoothY, (y) => y * parallax)
 
   return (
     <motion.div className="absolute inset-0 pointer-events-none" style={{ x: tx, y: ty }}>
@@ -225,20 +233,20 @@ export function AnimatedBackground() {
   const [reduced, setReduced] = useState(false)
   const [isDark, setIsDark]   = useState(true)
 
-  // Viscous spring — suspended in thick paint
-  const mouseX = useMotionValue(500)
-  const mouseY = useMotionValue(400)
+  // Viscous spring — suspended in thick paint (offset from viewport center)
+  const mouseX = useMotionValue(0)
+  const mouseY = useMotionValue(0)
   const smoothX = useSpring(mouseX, { stiffness: 30, damping: 40 })
   const smoothY = useSpring(mouseY, { stiffness: 30, damping: 40 })
 
   useEffect(() => {
-    mouseX.set(window.innerWidth  / 2)
-    mouseY.set(window.innerHeight / 2)
-
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
     setReduced(mq.matches)
 
-    const onMove = (e: MouseEvent) => { mouseX.set(e.clientX); mouseY.set(e.clientY) }
+    const onMove = (e: MouseEvent) => {
+      mouseX.set(e.clientX - window.innerWidth  / 2)
+      mouseY.set(e.clientY - window.innerHeight / 2)
+    }
     window.addEventListener('mousemove', onMove)
     return () => window.removeEventListener('mousemove', onMove)
   }, [mouseX, mouseY])
@@ -274,7 +282,7 @@ export function AnimatedBackground() {
           style={{ position: 'absolute', inset: 0 }}
         >
           {BRUSHSTROKES.map((stroke, i) => (
-            <motion.path
+            <path
               key={i}
               d={stroke.path}
               fill={stroke.filled ? stroke.color : 'none'}
@@ -284,8 +292,7 @@ export function AnimatedBackground() {
               strokeLinejoin="round"
               filter="url(#brushstroke-filter)"
               vectorEffect="non-scaling-stroke"
-              animate={{ opacity: [0.4, 0.75, 0.4] }}
-              transition={{ duration: stroke.animDuration, delay: stroke.animDelay, repeat: Infinity, ease: 'easeInOut' }}
+              opacity={0.6}
             />
           ))}
         </svg>
@@ -349,25 +356,6 @@ export function AnimatedBackground() {
           </ParallaxFloat>
         </div>
       )}
-
-      {/* Layer 5 — Film grain (local, over background only) */}
-      <div
-        style={{
-          position: 'absolute',
-          inset: 0,
-          zIndex: 5,
-          pointerEvents: 'none',
-          opacity: 0.03,
-          mixBlendMode: 'overlay',
-        }}
-      >
-        <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-          <filter id="grain-bg-local" x="0%" y="0%" width="100%" height="100%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.75 0.75" numOctaves="4" stitchTiles="stitch" />
-          </filter>
-          <rect width="100%" height="100%" filter="url(#grain-bg-local)" />
-        </svg>
-      </div>
 
     </div>
   )

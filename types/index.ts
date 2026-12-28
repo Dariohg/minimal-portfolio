@@ -27,6 +27,15 @@ export interface Project {
   }
   contribution: string
   featured?: boolean
+  /** Capturas de la app (proporción de iPhone, 1206×2622) para los mockups */
+  screens?: ProjectScreen[]
+}
+
+export interface ProjectScreen {
+  src: string
+  label: string
+  /** Color de la barra de estado: oscura sobre fondos claros, clara sobre fondos oscuros */
+  statusBar?: "dark" | "light"
 }
 
 export interface Experience {
@@ -45,4 +54,5 @@ export interface Education {
   description?: string
   type: "degree" | "certification" | "course"
   badgeId?: string
+  url?: string
 }
