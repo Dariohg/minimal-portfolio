@@ -3,7 +3,6 @@
 import { useState, useRef } from 'react'
 import { motion, useInView } from 'framer-motion'
 import { skillCategories } from '@/data/skills'
-import { SpotlightCard } from '@/components/ui/spotlight-card'
 import { InteractiveTerminal } from '@/components/interactive-terminal'
 import { SectionHeading } from '@/components/ui/section-heading'
 import { useSafeReducedMotion } from '@/hooks/use-safe-reduced-motion'
@@ -142,42 +141,37 @@ function CategoryCard({
         onHoverStart={() => setHovered(true)}
         onHoverEnd={() => setHovered(false)}
       >
-        <SpotlightCard className="h-full">
+        <div className="sketch-card p-5 h-full">
+          {/* Status dot */}
           <div
-            className="sketch-border bg-card graffiti-bg p-5 h-full relative overflow-hidden"
-            style={{ borderLeftColor: 'var(--primary)', borderLeftWidth: '3px' }}
-          >
-            {/* Status dot */}
-            <div
-              className="absolute top-4 right-4 w-2 h-2 rounded-full bg-secondary animate-hextech-pulse status-dot-glow"
-            />
+            className="absolute top-5 right-7 w-2 h-2 rounded-full bg-secondary animate-hextech-pulse status-dot-glow"
+          />
 
-            {/* Card header */}
-            <div className="flex items-baseline gap-3 mb-5 pr-6">
-              <motion.span
-                className="text-xs font-mono text-primary"
-                variants={moduleNumVariant}
-              >
-                // {moduleNum}
-              </motion.span>
-              <h3 className="text-base font-semibold tracking-tight neon-cyan">
-                {category.category}
-              </h3>
-            </div>
-
-            {/* Skills list */}
-            <motion.div
-              variants={skillsContainer}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: '-40px' }}
+          {/* Card header */}
+          <div className="flex items-baseline gap-3 mb-5 pr-6">
+            <motion.span
+              className="text-xs font-mono text-primary"
+              variants={moduleNumVariant}
             >
-              {category.skills.map((skill) => (
-                <SkillItem key={skill.name} skill={skill} />
-              ))}
-            </motion.div>
+              // {moduleNum}
+            </motion.span>
+            <h3 className="text-base font-semibold tracking-tight neon-cyan">
+              {category.category}
+            </h3>
           </div>
-        </SpotlightCard>
+
+          {/* Skills list */}
+          <motion.div
+            variants={skillsContainer}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: '-40px' }}
+          >
+            {category.skills.map((skill) => (
+              <SkillItem key={skill.name} skill={skill} />
+            ))}
+          </motion.div>
+        </div>
       </motion.div>
     </motion.div>
   )
@@ -193,9 +187,7 @@ function TerminalCard({ delay, reduce }: { delay: number; reduce: boolean | null
       viewport={VP}
       transition={{ duration: 0.7, delay: reduce ? 0 : delay, ease: EASE }}
     >
-      <SpotlightCard className="h-full">
-        <InteractiveTerminal />
-      </SpotlightCard>
+      <InteractiveTerminal />
     </motion.div>
   )
 }

@@ -117,7 +117,7 @@ export function InteractiveTerminal() {
         print(
           ['muted', 'Comandos disponibles:'],
           ...COMMANDS.map(c => ['output', (
-            <><Accent>{c.name}</Accent>{c.args && <span className="text-muted-foreground/60"> {c.args}</span>}<span className="text-muted-foreground/70"> — {c.desc}</span></>
+            <><Accent>{c.name}</Accent>{c.args && <span className="text-muted-foreground"> {c.args}</span>}<span className="text-muted-foreground"> — {c.desc}</span></>
           )] as [LineKind, ReactNode]),
           ['muted', 'Tip: usa Tab para autocompletar y ↑/↓ para el historial.'],
         )
@@ -146,7 +146,7 @@ export function InteractiveTerminal() {
         }
         print(
           ...skillCategories.map((c, i) => ['output', (
-            <><span className="text-primary/60">[{i + 1}]</span> <Accent>{c.category}</Accent><span className="text-muted-foreground/70"> — {c.skills.length} tecnologías</span></>
+            <><span className="text-primary/80">[{i + 1}]</span> <Accent>{c.category}</Accent><span className="text-muted-foreground"> — {c.skills.length} tecnologías</span></>
           )] as [LineKind, ReactNode]),
           ['muted', 'Escribe "skills 1" para ver una categoría.'],
         )
@@ -156,7 +156,7 @@ export function InteractiveTerminal() {
       case 'proyectos':
         print(
           ...projects.map((p, i) => ['output', (
-            <><span className="text-primary/60">[{i + 1}]</span> <Accent>{p.title}</Accent><span className="text-muted-foreground/70"> — {p.stack.slice(0, 3).join(', ')}</span></>
+            <><span className="text-primary/80">[{i + 1}]</span> <Accent>{p.title}</Accent><span className="text-muted-foreground"> — {p.stack.slice(0, 3).join(', ')}</span></>
           )] as [LineKind, ReactNode]),
           ['muted', 'Escribe "abrir 1" para ver el detalle.'],
         )
@@ -178,7 +178,7 @@ export function InteractiveTerminal() {
 
       case 'experiencia':
         print(...experiences.flatMap(e => [
-          ['output', <><Accent>{e.company}</Accent><span className="text-muted-foreground/70"> · {e.period}</span></>],
+          ['output', <><Accent>{e.company}</Accent><span className="text-muted-foreground"> · {e.period}</span></>],
           ['muted', e.role],
         ] as [LineKind, ReactNode][]))
         break
@@ -289,19 +289,19 @@ export function InteractiveTerminal() {
     output:  'text-muted-foreground',
     error:   'text-[oklch(0.68_0.2_25)]',
     success: 'text-[oklch(0.70_0.20_145)]',
-    muted:   'text-muted-foreground/60',
+    muted:   'text-muted-foreground',
   }
 
   return (
     <div
-      className="sketch-border-heavy hextech-glow bg-card graffiti-bg p-5 h-full font-mono text-xs relative overflow-hidden flex flex-col cursor-text"
+      className="sketch-card sketch-card-cyan p-5 h-full font-mono text-xs flex flex-col cursor-text"
       onClick={() => {
         // No robar el foco si el usuario está seleccionando texto
         if (!window.getSelection()?.toString()) inputRef.current?.focus({ preventScroll: true })
       }}
     >
       <div className="flex items-center justify-between mb-2">
-        <span className="text-secondary/60 tracking-wider">// TERMINAL</span>
+        <span className="text-secondary/80 tracking-wider">// TERMINAL</span>
         <span className="flex gap-1.5" aria-hidden>
           <span className="w-2 h-2 rounded-full bg-primary/50" />
           <span className="w-2 h-2 rounded-full bg-secondary/50" />
@@ -340,7 +340,7 @@ export function InteractiveTerminal() {
           onChange={e => { setValue(e.target.value); setHistoryIdx(null) }}
           onKeyDown={onKeyDown}
           // 16px en móvil: iOS hace zoom al enfocar inputs con texto más pequeño
-          className="flex-1 min-w-0 bg-transparent outline-none text-base md:text-xs text-foreground placeholder:text-muted-foreground/40 caret-secondary"
+          className="flex-1 min-w-0 bg-transparent outline-none text-base md:text-xs text-foreground placeholder:text-muted-foreground/70 caret-secondary"
           placeholder="escribe un comando..."
           aria-label="Comando de la terminal"
           autoComplete="off"

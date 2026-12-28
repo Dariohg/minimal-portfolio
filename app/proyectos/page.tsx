@@ -505,7 +505,7 @@ export default function ProyectosPage() {
               transition={{ duration: 0.8, delay: 0.9, ease: EASE }}
             />
             <motion.span
-              className="text-xs font-mono uppercase tracking-widest text-secondary/50 animate-hextech-pulse"
+              className="text-xs font-mono uppercase tracking-widest text-secondary/80 animate-hextech-pulse"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.5, delay: 1.5 }}

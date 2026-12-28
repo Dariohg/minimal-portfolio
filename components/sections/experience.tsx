@@ -1,7 +1,7 @@
 'use client'
 
 import { SectionHeading } from '@/components/ui/section-heading'
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 import {
   motion,
   useScroll,
@@ -51,7 +51,6 @@ function ExperienceCard({
   reduce: boolean | null
 }) {
   const ref     = useRef<HTMLDivElement>(null)
-  const [hovered, setHovered] = useState(false)
 
   const num   = String(index + 1).padStart(2, '0')
 
@@ -89,37 +88,14 @@ function ExperienceCard({
             variants={cardHoverVariant}
             initial="rest"
             whileHover="hover"
-            onHoverStart={() => setHovered(true)}
-            onHoverEnd={() => setHovered(false)}
-            className={`transition-shadow duration-300 ${hovered ? 'hextech-glow' : ''}`}
           >
             {/* Card shell */}
-            <div
-              className="bg-card/90 backdrop-blur-sm relative overflow-hidden"
-              style={{
-                border: '1px solid var(--border)',
-                borderLeft: '4px solid var(--primary)',
-              }}
-            >
-              {/* Decorative background number */}
-              <span
-                className="absolute bottom-2 right-4 font-[family-name:var(--font-caveat)] pointer-events-none select-none"
-                style={{
-                  fontSize: '15vw',
-                  lineHeight: 1,
-                  color: 'color-mix(in oklch, var(--primary) 6%, transparent)',
-                  zIndex: 0,
-                }}
-                aria-hidden
-              >
-                {num}
-              </span>
-
-              <div className="relative z-10 p-6 md:p-8">
+            <div className="sketch-card">
+              <div className="p-6 md:p-8">
 
                 {/* ── Header row ── */}
                 <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-                  <span className="text-xs font-mono text-primary/50 tracking-wider">
+                  <span className="text-xs font-mono text-primary/80 tracking-wider">
                     CONTRATO #{num}
                   </span>
                 </div>
@@ -135,22 +111,22 @@ function ExperienceCard({
                       {exp.company}
                     </h3>
 
-                    <div className="flex items-center gap-2 mb-3">
+                    <div className="flex items-start gap-2 mb-3">
                       <motion.span
-                        className="text-primary font-mono text-sm shrink-0"
+                        className="text-primary font-mono text-sm leading-relaxed shrink-0"
                         variants={roleArrowVariant}
                         transition={{ type: 'spring', stiffness: 400, damping: 20 }}
                       >
                         {'>'}
                       </motion.span>
-                      <span className="font-mono text-sm text-foreground/80">{exp.role}</span>
+                      <span className="text-sm font-medium leading-relaxed text-foreground/90">{exp.role}</span>
                     </div>
 
                     <p className="text-sm text-muted-foreground leading-relaxed">
                       {exp.description}
                     </p>
 
-                    <div className="text-xs font-mono text-primary/60 mt-4">
+                    <div className="text-xs font-mono text-primary/80 mt-4">
                       {formatPeriod(exp.period)}
                     </div>
                   </div>

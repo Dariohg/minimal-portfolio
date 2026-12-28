@@ -122,20 +122,10 @@ export function About() {
             transition={{ duration: 0.5, delay: 0.05, ease: EASE }}
           >
             <motion.div
-              className="sketch-box p-6 bg-card h-full relative overflow-hidden transform-gpu"
+              className="sketch-card p-6 h-full transform-gpu"
               whileHover={{ y: -4 }}
               transition={{ type: 'spring', stiffness: 300, damping: 20 }}
             >
-              {/* Top border — draws left → right on scroll enter */}
-              <motion.div
-                className="absolute top-0 left-0 right-0 h-[2px] bg-primary"
-                initial={reduce ? false : { scaleX: 0 }}
-                whileInView={{ scaleX: 1 }}
-                viewport={VP}
-                transition={{ duration: 0.6, delay: 0.5, ease: EASE }}
-                style={{ transformOrigin: 'left' }}
-              />
-
               <div className="flex items-start justify-between mb-4">
                 <h3 className="text-lg sm:text-xl font-semibold tracking-tight">
                   Mi Historia
@@ -167,7 +157,7 @@ export function About() {
             transition={{ duration: 0.5, delay: 0.1, ease: EASE }}
           >
             <motion.div
-              className="sketch-box p-6 bg-card h-full relative overflow-hidden transform-gpu"
+              className="sketch-card p-6 h-full transform-gpu"
               whileHover={{ y: -4 }}
               transition={{ type: 'spring', stiffness: 300, damping: 20 }}
             >
@@ -244,7 +234,7 @@ export function About() {
               >
                 {/* Inner: hover interactions */}
                 <motion.div
-                  className="sketch-border hextech-glow bg-card p-5 h-full"
+                  className="sketch-card sketch-card-sm sketch-card-cyan p-5 h-full"
                   initial="rest"
                   whileHover="hover"
                   whileTap={{ scale: 0.98 }}

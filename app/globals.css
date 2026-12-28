@@ -79,7 +79,7 @@
   --secondary: oklch(0.65 0.25 195);
   --secondary-foreground: oklch(0.08 0.02 280);
   --muted: oklch(0.16 0.03 275);
-  --muted-foreground: oklch(0.55 0.04 280);
+  --muted-foreground: oklch(0.62 0.04 280);
   --accent: oklch(0.58 0.22 285);
   --accent-foreground: oklch(0.92 0.02 80);
   --destructive: oklch(0.65 0.25 25);
@@ -338,6 +338,48 @@
       inset 0 0 15px oklch(0.65 0.25 195 / 0.1);
     transition: box-shadow 0.3s var(--ease-shimmer);
   }
+
+  /* ============================================================
+     SKETCH CARD — tarjeta única del sitio: trazo a mano doble y
+     sombra desplazada de color al pasar el mouse
+     ============================================================ */
+  .sketch-card {
+    --sk-line: color-mix(in oklch, var(--foreground) 70%, transparent);
+    --sk-accent: var(--primary);
+    --sk-width: 2px;
+    position: relative;
+    background: var(--card);
+    border-radius: 255px 12px 225px 12px / 12px 225px 12px 255px;
+    transition: box-shadow 0.3s var(--ease-zaun);
+  }
+  /* Los trazos van en pseudo-elementos para que el filtro de lápiz
+     los haga temblar sin deformar el contenido */
+  .sketch-card::before,
+  .sketch-card::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    filter: url(#pencil-filter);
+  }
+  /* Trazo principal */
+  .sketch-card::after {
+    inset: 0;
+    border: var(--sk-width) solid var(--sk-line);
+    border-radius: inherit;
+    transition: border-color 0.3s var(--ease-zaun);
+  }
+  /* Segundo trazo, desfasado, como un boceto repasado */
+  .sketch-card::before {
+    inset: -4px;
+    border: 1.5px solid var(--sk-line);
+    border-radius: 12px 255px 12px 225px / 225px 12px 255px 12px;
+    opacity: 0.35;
+  }
+  .sketch-card:hover { box-shadow: 5px 5px 0 0 var(--sk-accent); }
+  .sketch-card:hover::after { border-color: var(--foreground); }
+  .sketch-card-cyan { --sk-accent: var(--secondary); }
+  .sketch-card-sm { --sk-width: 1.5px; }
+  .sketch-card-sm:hover { box-shadow: 4px 4px 0 0 var(--sk-accent); }
 
   /* ============================================================
      EXISTING ANIMATIONS — preserved

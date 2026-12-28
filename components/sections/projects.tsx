@@ -50,6 +50,8 @@ function ProjectSplitCard({ project, index }: { project: Project; index: number 
   ]
   const a = accentColors[index % accentColors.length]
   const reverse = index % 2 !== 0
+  // Sin capturas, la tarjeta va a una sola columna (sin panel lateral repetido)
+  const hasScreens = Boolean(project.screens?.length)
 
   return (
     <motion.div
@@ -69,7 +71,7 @@ function ProjectSplitCard({ project, index }: { project: Project; index: number 
           aria-hidden
         />
         <div
-          className={`grid gap-0 md:grid-cols-2 ${reverse ? "md:[&>*:first-child]:order-2 md:[&>*:last-child]:order-1" : ""}`}
+          className={`grid gap-0 ${hasScreens ? "md:grid-cols-2" : ""} ${hasScreens && reverse ? "md:[&>*:first-child]:order-2 md:[&>*:last-child]:order-1" : ""}`}
           style={{
             boxShadow: `0 24px 56px oklch(0 0 0 / 0.35), inset 0 0 0 1px ${a.border.replace("0.55)", "0.2)")}`,
           }}
@@ -108,6 +110,17 @@ function ProjectSplitCard({ project, index }: { project: Project; index: number 
             <p className="relative z-10 max-w-xl text-sm leading-relaxed text-muted-foreground md:text-base">
               {project.description}
             </p>
+
+            {!hasScreens && project.contribution && (
+              <div className="relative z-10 max-w-3xl border-l-2 pl-4" style={{ borderColor: a.border }}>
+                <p className="mb-1 font-mono text-xs uppercase tracking-widest" style={{ color: a.text }}>
+                  Mi aporte
+                </p>
+                <p className="text-sm leading-relaxed text-muted-foreground md:text-base">
+                  {project.contribution}
+                </p>
+              </div>
+            )}
 
             <div className="relative z-10 flex flex-wrap gap-2">
               {project.stack.slice(0, 5).map((tech) => (
@@ -165,61 +178,30 @@ function ProjectSplitCard({ project, index }: { project: Project; index: number 
             </div>
           </div>
 
-          <div
-            className="relative min-h-[260px] md:min-h-full"
-            style={{
-              clipPath: reverse
-                ? "polygon(0 0, 100% 0, 92% 100%, 0 100%)"
-                : "polygon(8% 0, 100% 0, 100% 100%, 0 100%)",
-              borderLeft: reverse ? "none" : `1px dashed ${a.border.replace("0.55)", "0.2)")}`,
-              borderRight: reverse ? `1px dashed ${a.border.replace("0.55)", "0.2)")}` : "none",
-            }}
-          >
+          {hasScreens && (
             <div
-              className="absolute inset-0 pointer-events-none"
+              className="relative min-h-[260px] md:min-h-full"
               style={{
-                background: reverse
-                  ? `linear-gradient(110deg, ${a.glow} 0%, transparent 58%)`
-                  : `linear-gradient(250deg, ${a.glow} 0%, transparent 58%)`,
+                clipPath: reverse
+                  ? "polygon(0 0, 100% 0, 92% 100%, 0 100%)"
+                  : "polygon(8% 0, 100% 0, 100% 100%, 0 100%)",
+                borderLeft: reverse ? "none" : `1px dashed ${a.border.replace("0.55)", "0.2)")}`,
+                borderRight: reverse ? `1px dashed ${a.border.replace("0.55)", "0.2)")}` : "none",
               }}
-            />
-            {project.screens?.length ? (
+            >
+              <div
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  background: reverse
+                    ? `linear-gradient(110deg, ${a.glow} 0%, transparent 58%)`
+                    : `linear-gradient(250deg, ${a.glow} 0%, transparent 58%)`,
+                }}
+              />
               <div className="relative z-10 flex h-full items-center bg-muted/10 px-4 py-8 md:px-6">
                 <PhoneFan project={project} />
               </div>
-            ) : (
-              <div className="relative z-10 flex h-full flex-col justify-between gap-6 bg-muted/10 p-7 md:p-10">
-                <div className="space-y-3">
-                  <span
-                    className="inline-flex rounded-[3px] border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.22em]"
-                    style={{ color: a.text, borderColor: a.border }}
-                  >
-                    Resumen Técnico
-                  </span>
-                  <h4 className="text-xl font-semibold tracking-tight leading-tight" style={{ color: a.text }}>
-                    {project.title}
-                  </h4>
-                  <p className="text-sm leading-relaxed text-muted-foreground md:text-base">
-                    {project.contribution}
-                  </p>
-                </div>
-
-                <div className="space-y-4">
-                  <div className="flex flex-wrap gap-2">
-                    {project.stack.map((tech) => (
-                      <span
-                        key={`${project.id}-split-${tech}`}
-                        className="rounded-[3px] border px-2.5 py-1 text-[10px] uppercase tracking-wide text-muted-foreground"
-                        style={{ borderColor: a.border.replace("0.55)", "0.2)") }}
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       </article>
     </motion.div>
@@ -228,7 +210,7 @@ function ProjectSplitCard({ project, index }: { project: Project; index: number 
 
 export function Projects() {
   return (
-    <section id="proyectos" className="relative overflow-hidden pt-16 md:pt-24 pb-24 md:pb-28">
+    <section id="proyectos" className="relative overflow-hidden py-16 md:py-24">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-primary/20" />
 
       <div className="container mx-auto px-4 sm:px-6">
@@ -250,7 +232,7 @@ export function Projects() {
         </div>
       </div>
 
-      <div className="pb-6 pt-20 text-center">
+      <div className="pt-12 md:pt-16 text-center">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}

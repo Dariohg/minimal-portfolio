@@ -27,9 +27,9 @@ export function CredlyBadgeModal({ badgeId, degree, description }: CredlyBadgeMo
             <DialogTrigger asChild>
                 <Button
                     variant="ghost"
-                    className="mt-2 text-primary hover:underline px-0 py-1 h-auto text-base"
+                    className="h-auto gap-1 px-0 py-0 text-sm font-medium text-primary hover:bg-transparent hover:underline"
                 >
-                    Ver Credencial <ExternalLink className="ml-1 w-4 h-4" />
+                    Ver credencial <ExternalLink className="w-3.5 h-3.5" />
                 </Button>
             </DialogTrigger>
 

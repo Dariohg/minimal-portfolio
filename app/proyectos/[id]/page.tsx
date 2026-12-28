@@ -246,7 +246,7 @@ export default function ProyectoDetallePage() {
                   </motion.figure>
                 ))}
               </div>
-              <p className="-mt-4 mb-10 text-center text-[11px] font-mono uppercase tracking-wider text-muted-foreground/50">
+              <p className="-mt-4 mb-10 text-center text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
                 Capturas con datos de ejemplo
               </p>
             </AnimatedSection>
