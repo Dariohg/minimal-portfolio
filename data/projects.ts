@@ -26,6 +26,28 @@ export const projects: Project[] = [
     ],
   },
   {
+    id: "eclosia",
+    title: "Eclosia: Incubación de Huevos",
+    description: "App móvil para dar seguimiento a la incubación de huevos de gallina, día a día.",
+    longDescription:
+        "Aplicación en Flutter para iOS y Android que acompaña cada lote de incubación de principio a fin: calcula el día y la fase del lote, arma el calendario de ovoscopías y eclosión, registra lecturas de temperatura con su gráfica y cierra el lote con el conteo de nacimientos para obtener fertilidad, incubabilidad y porcentaje de eclosión. Funciona sin internet: los datos viven en el teléfono y los avisos son notificaciones locales. Incluye reporte en PDF, respaldo y restauración, y está traducida al español y al inglés.",
+    category: "Mobile Development",
+    image: null,
+    stack: ["Flutter", "Riverpod", "Drift", "GoRouter", "fl_chart", "Freezed"],
+    links: {},
+    contribution:
+        "Diseño y desarrollo completo: arquitectura por capas con casos de uso, base de datos local con migraciones probadas, notificaciones programadas, reportes en PDF, respaldo y localización ES/EN, con más de 170 pruebas automatizadas.",
+    featured: true,
+    // Capturas con lotes de ejemplo (datos ficticios)
+    screens: [
+      { src: "/images/projects/eclosia/inicio.webp", label: "Inicio: día del lote y tareas de hoy" },
+      { src: "/images/projects/eclosia/lotes.webp", label: "Lotes en incubación y anteriores" },
+      { src: "/images/projects/eclosia/estadisticas.webp", label: "Estadísticas de fertilidad y eclosión" },
+      { src: "/images/projects/eclosia/lote.webp", label: "Calendario de ovoscopías y eclosión" },
+      { src: "/images/projects/eclosia/temperatura.webp", label: "Gráfica y bitácora de temperatura" },
+    ],
+  },
+  {
     id: "emotion-ai",
     title: "Emotion AI",
     description: "IA para análisis de atención, emociones y estados cognitivos en tiempo real.",
