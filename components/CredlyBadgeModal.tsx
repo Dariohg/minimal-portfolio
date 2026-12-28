@@ -35,7 +35,7 @@ export function CredlyBadgeModal({ badgeId, degree, description }: CredlyBadgeMo
 
             <DialogContent className="sm:max-w-md bg-white dark:bg-zinc-950">
                 <DialogHeader>
-                    <DialogTitle className="font-[family-name:var(--font-caveat)] text-2xl">
+                    <DialogTitle className="text-xl font-semibold tracking-tight">
                         {degree}
                     </DialogTitle>
                     {description && (

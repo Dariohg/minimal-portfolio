@@ -146,13 +146,13 @@ export function Hero() {
                   animate={play}
                 >
                   <motion.span style={{ display: 'inline-block' }} variants={reduce ? wordVariantReduced : wordVariant}>
-                    Dario
+                    Darío
                   </motion.span>
 
                   <span style={{ display: 'inline-block', width: '0.25em' }} aria-hidden="true" />
 
                   <motion.span style={{ display: 'inline-block' }} variants={reduce ? wordVariantReduced : wordVariant}>
-                    Hernandez
+                    Hernández
                   </motion.span>
 
                   <motion.svg

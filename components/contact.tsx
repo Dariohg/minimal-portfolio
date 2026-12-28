@@ -1,6 +1,7 @@
 // components/contact.tsx
 'use client'
 
+import { SectionHeading } from '@/components/ui/section-heading'
 import { Button } from "@/components/ui/button"
 import { Mail, Github, Linkedin } from "lucide-react"
 import React, { useState } from "react"
@@ -16,9 +17,6 @@ import {
   DrawerTrigger,
 } from "@/components/ui/drawer"
 import { ContactForm } from "@/components/contact-form"
-
-const EASE = [0.16, 1, 0.3, 1] as const
-const VP   = { once: true, margin: '-20px' as const }
 
 const socialLinks = [
   {
@@ -75,29 +73,7 @@ export function Contact() {
     <section id="contacto" className="container mx-auto px-6 pt-12 md:pt-16 pb-14 md:pb-20">
       <div className="max-w-2xl mx-auto text-center">
 
-        {/* Section label */}
-        <div className="animate-flicker mb-2">
-          <p className="text-xs font-mono uppercase tracking-widest text-secondary">
-            // CANAL DE COMUNICACIÓN
-          </p>
-        </div>
-
-        {/* Heading */}
-        <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-3 font-[family-name:var(--font-caveat)]">
-          <span className="neon-magenta">Trabajemos juntos</span>
-        </h2>
-
-        {/* Graffiti line */}
-        <div className="flex justify-center mb-6">
-          <motion.div
-            className="graffiti-line max-w-xs w-full"
-            initial={{ scaleX: 0 }}
-            whileInView={{ scaleX: 1 }}
-            viewport={VP}
-            transition={{ duration: 0.6, delay: 0.3, ease: EASE }}
-            style={{ transformOrigin: 'left' }}
-          />
-        </div>
+        <SectionHeading index="06" label="Contacto" title="Trabajemos juntos" align="center" className="mb-6" />
 
         {/* Description */}
         <p className="text-lg text-muted-foreground mb-8 text-balance">
@@ -131,7 +107,7 @@ export function Contact() {
           >
             <div className="mx-auto w-full max-w-md">
               <DrawerHeader>
-                <DrawerTitle className="text-2xl font-[family-name:var(--font-caveat)] text-center neon-cyan">
+                <DrawerTitle className="text-xl font-semibold tracking-tight text-center neon-cyan">
                   Envíame un mensaje
                 </DrawerTitle>
                 <DrawerDescription className="text-center text-muted-foreground">

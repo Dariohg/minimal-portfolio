@@ -1,5 +1,6 @@
 'use client'
 
+import { SectionHeading } from "@/components/ui/section-heading"
 import Link from "next/link"
 import { featuredProjects } from "@/data/projects"
 import { Button } from "@/components/ui/button"
@@ -98,7 +99,7 @@ function ProjectSplitCard({ project, index }: { project: Project; index: number 
             </div>
 
             <h3
-              className="relative z-10 text-3xl sm:text-4xl xl:text-5xl font-bold leading-[0.95] font-[family-name:var(--font-caveat)]"
+              className="relative z-10 text-2xl sm:text-3xl xl:text-4xl font-semibold tracking-tight leading-tight"
               style={{ color: a.text }}
             >
               {project.title}
@@ -195,7 +196,7 @@ function ProjectSplitCard({ project, index }: { project: Project; index: number 
                   >
                     Resumen Técnico
                   </span>
-                  <h4 className="text-2xl font-[family-name:var(--font-caveat)] leading-tight" style={{ color: a.text }}>
+                  <h4 className="text-xl font-semibold tracking-tight leading-tight" style={{ color: a.text }}>
                     {project.title}
                   </h4>
                   <p className="text-sm leading-relaxed text-muted-foreground md:text-base">
@@ -227,37 +228,26 @@ function ProjectSplitCard({ project, index }: { project: Project; index: number 
 
 export function Projects() {
   return (
-    <section id="proyectos" className="relative overflow-hidden py-24 md:py-28">
+    <section id="proyectos" className="relative overflow-hidden pt-16 md:pt-24 pb-24 md:pb-28">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-primary/20" />
 
       <div className="container mx-auto px-4 sm:px-6">
         <div className="mx-auto mb-12 max-w-6xl">
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-20px" }}
-            transition={{ duration: 0.55, ease: [0.23, 1, 0.32, 1] }}
-            className="space-y-4"
-          >
-            <span className="inline-flex rounded-full border border-primary/25 px-4 py-1 text-[11px] font-semibold uppercase tracking-[0.26em] text-primary/80">
-              Proyectos
-            </span>
-            <h2 className="text-balance text-4xl font-bold leading-[0.9] font-[family-name:var(--font-caveat)] text-foreground sm:text-5xl md:text-6xl">
-              Construidos para impacto,
-              <br />
-              no solo para demo.
-            </h2>
-            <p className="max-w-2xl text-base text-muted-foreground md:text-lg">
-              Proyectos personales donde llevo una idea de principio a fin: arquitectura, interfaz y lógica de negocio.
-            </p>
-          </motion.div>
+          <SectionHeading
+            index="03"
+            label="Proyectos"
+            title={<>Construidos para impacto,<br />no solo para demo.</>}
+            description="Proyectos personales donde llevo una idea de principio a fin: arquitectura, interfaz y lógica de negocio."
+          />
         </div>
       </div>
 
-      <div className="mx-auto mt-12 flex w-full max-w-7xl flex-col gap-10 px-4 sm:px-6 lg:px-10">
-        {featuredProjects.map((project, i) => (
-          <ProjectSplitCard key={project.id} project={project} index={i} />
-        ))}
+      <div className="container mx-auto px-4 sm:px-6">
+        <div className="mx-auto mt-12 flex max-w-6xl flex-col gap-10">
+          {featuredProjects.map((project, i) => (
+            <ProjectSplitCard key={project.id} project={project} index={i} />
+          ))}
+        </div>
       </div>
 
       <div className="pb-6 pt-20 text-center">
@@ -268,7 +258,7 @@ export function Projects() {
           transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
         >
           <Link href="/proyectos">
-            <Button size="lg" className="text-lg font-[family-name:var(--font-caveat)]">
+            <Button size="lg" className="text-base">
               Ver Todos los Proyectos
             </Button>
           </Link>

@@ -342,7 +342,7 @@ export default function ProyectoDetallePage() {
                 style={{ background: 'oklch(0.72 0.28 320 / 0.06)' }}
               />
               <h2
-                className="text-3xl font-bold mb-4 font-[family-name:var(--font-caveat)] relative z-10"
+                className="text-2xl font-semibold tracking-tight mb-4 relative z-10"
                 style={cardHeadingStyle}
               >
                 Descripción del Proyecto
@@ -366,7 +366,7 @@ export default function ProyectoDetallePage() {
                 style={{ background: 'oklch(0.72 0.28 320 / 0.06)' }}
               />
               <h2
-                className="text-3xl font-bold mb-6 font-[family-name:var(--font-caveat)] relative z-10 flex items-center gap-2"
+                className="text-2xl font-semibold tracking-tight mb-6 relative z-10 flex items-center gap-2"
                 style={cardHeadingStyle}
               >
                 <Sparkles className="w-6 h-6 text-secondary" />
@@ -395,7 +395,7 @@ export default function ProyectoDetallePage() {
                 style={{ background: 'oklch(0.72 0.28 320 / 0.06)' }}
               />
               <h2
-                className="text-3xl font-bold mb-4 font-[family-name:var(--font-caveat)] relative z-10"
+                className="text-2xl font-semibold tracking-tight mb-4 relative z-10"
                 style={cardHeadingStyle}
               >
                 Mi Contribución

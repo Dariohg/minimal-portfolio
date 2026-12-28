@@ -1,5 +1,6 @@
 'use client'
 
+import { SectionHeading } from '@/components/ui/section-heading'
 import { useRef, useState } from 'react'
 import {
   motion,
@@ -11,7 +12,6 @@ import { useSafeReducedMotion } from '@/hooks/use-safe-reduced-motion'
 
 // ─── Constants ─────────────────────────────────────────────────────────────────
 const EASE = [0.16, 1, 0.3, 1] as const
-const VP   = { once: true, margin: '-20px' as const }
 
 // ─── Helpers ───────────────────────────────────────────────────────────────────
 function formatPeriod(p: string) {
@@ -131,7 +131,7 @@ function ExperienceCard({
 
                   {/* Left: company, role, description, date */}
                   <div>
-                    <h3 className="text-3xl md:text-4xl font-bold font-[family-name:var(--font-caveat)] neon-cyan leading-tight mb-2">
+                    <h3 className="text-2xl md:text-3xl font-semibold tracking-tight neon-cyan leading-tight mb-2">
                       {exp.company}
                     </h3>
 
@@ -210,44 +210,9 @@ export function Experience() {
 
   return (
     <section id="experiencia" className="container mx-auto px-4 sm:px-6 pt-16 md:pt-24 pb-8 md:pb-10 overflow-hidden relative">
-      <div className="max-w-[900px] mx-auto">
+      <div className="max-w-6xl mx-auto">
 
-        {/* ── Section header ── */}
-        <div className="mb-16 flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <div className="animate-flicker mb-1">
-              <motion.p
-                className="text-xs uppercase tracking-widest text-secondary font-mono"
-                initial={reduce ? false : { opacity: 0 }}
-                whileInView={{ opacity: 1 }}
-                viewport={VP}
-                transition={{ duration: 0.4, ease: EASE }}
-              >
-                REGISTRO DE
-              </motion.p>
-            </div>
-
-            <motion.h2
-              className="text-4xl sm:text-5xl font-bold font-[family-name:var(--font-caveat)] neon-magenta leading-tight"
-              initial={reduce ? false : { opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={VP}
-              transition={{ duration: 0.45, ease: EASE }}
-            >
-              EXPERIENCIA
-            </motion.h2>
-
-            <motion.div
-              className="graffiti-line mt-3 max-w-[220px]"
-              initial={reduce ? false : { scaleX: 0 }}
-              whileInView={{ scaleX: 1 }}
-              viewport={VP}
-              transition={{ duration: 0.6, delay: 0.4, ease: EASE }}
-              style={{ transformOrigin: 'left' }}
-            />
-          </div>
-
-        </div>
+        <SectionHeading index="04" label="Experiencia" title="Dónde he trabajado" className="mb-16" />
 
         {/* ── Sticky stack ── */}
         <div style={{ position: 'relative' }}>

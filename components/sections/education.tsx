@@ -1,14 +1,11 @@
 'use client'
 
-import { motion } from 'framer-motion'
+import { SectionHeading } from '@/components/ui/section-heading'
 import { education } from '@/data/education'
 import { GraduationCap, Award, BookOpen, Sparkles, ExternalLink } from 'lucide-react'
 import { CredlyBadgeModal } from '@/components/CredlyBadgeModal'
-import { TextReveal } from '@/components/ui/text-reveal'
 
 // ─── Helpers ───────────────────────────────────────────────────────────────────
-const EASE = [0.16, 1, 0.3, 1] as const
-const VP   = { once: true, margin: '-20px' as const }
 
 function fmtPeriod(p: string) {
   // "2022 - 2025" → "//2022-2025"
@@ -37,7 +34,7 @@ export function Education() {
   return (
     <section
       id="educacion"
-      className="container mx-auto px-4 sm:px-6 pt-12 md:pt-16 pb-10 md:pb-14 bg-muted/30 graffiti-bg relative"
+      className="container mx-auto px-4 sm:px-6 pt-16 md:pt-24 pb-10 md:pb-14 bg-muted/30 graffiti-bg relative"
     >
       {/* Corner decoration */}
       <div className="absolute top-10 right-8 pointer-events-none" aria-hidden>
@@ -46,38 +43,13 @@ export function Education() {
 
       <div className="max-w-6xl mx-auto">
 
-        {/* ── Section header ── */}
-        <div className="mb-16">
-          {/* "ARCHIVO DE" label */}
-          <div className="animate-flicker mb-1">
-            <p className="text-xs font-mono uppercase tracking-widest text-secondary">
-              ARCHIVO DE
-            </p>
-          </div>
-
-          {/* h2 — neon-magenta + keep TextReveal */}
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight mb-4 font-[family-name:var(--font-caveat)] sketch-underline inline-block overflow-hidden neon-magenta">
-            <TextReveal text="Trayectoria & Aprendizaje" />
-          </h2>
-
-          {/* Subtitle — keep TextReveal */}
-          <div className="text-muted-foreground/70 max-w-2xl text-lg">
-            <TextReveal
-              text="Un recorrido por mi formación académica, certificaciones profesionales y las habilidades que sigo perfeccionando día a día."
-              delay={0.2}
-            />
-          </div>
-
-          {/* graffiti-line reveal */}
-          <motion.div
-            className="graffiti-line mt-4 max-w-sm"
-            initial={{ scaleX: 0 }}
-            whileInView={{ scaleX: 1 }}
-            viewport={VP}
-            transition={{ duration: 0.7, delay: 0.4, ease: EASE }}
-            style={{ transformOrigin: 'left' }}
-          />
-        </div>
+        <SectionHeading
+          index="05"
+          label="Educación"
+          title="Formación y credenciales"
+          description="Mi formación académica, las certificaciones que respaldan lo que hago y los cursos con los que sigo aprendiendo."
+          className="mb-16"
+        />
 
         <div className="flex flex-col lg:flex-row gap-8 lg:gap-16 relative">
 
@@ -108,7 +80,7 @@ export function Education() {
                     <div className="absolute -right-4 -top-4 w-16 h-16 bg-secondary/5 rounded-full group-hover:scale-150 transition-transform duration-500" />
 
                     <div className="p-6 relative z-10">
-                      <h4 className="font-bold font-[family-name:var(--font-caveat)] text-2xl mb-1 neon-cyan">
+                      <h4 className="font-semibold tracking-tight text-xl mb-1 neon-cyan">
                         {item.degree}
                       </h4>
                       <p className="text-sm font-medium text-foreground/80">{item.institution}</p>
@@ -187,7 +159,7 @@ export function Education() {
                     }}
                   >
                     <div className="flex-1 p-5">
-                      <h4 className="font-semibold mb-2 text-lg leading-tight font-[family-name:var(--font-caveat)] text-foreground">
+                      <h4 className="font-semibold mb-2 text-base leading-snug tracking-tight text-foreground">
                         {item.degree}
                       </h4>
                       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">

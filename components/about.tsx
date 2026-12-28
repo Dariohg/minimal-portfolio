@@ -1,8 +1,8 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { ScrollScrub } from '@/components/ui/scroll-scrub'
 import { useSafeReducedMotion } from '@/hooks/use-safe-reduced-motion'
+import { SectionHeading } from '@/components/ui/section-heading'
 
 // ─── Constants ─────────────────────────────────────────────────────────────────
 const EASE = [0.16, 1, 0.3, 1] as const
@@ -107,29 +107,9 @@ export function About() {
         <GraffitiX />
       </div>
 
-      <div className="max-w-4xl mx-auto">
+      <div className="max-w-6xl mx-auto">
 
-        {/* ── Title ── */}
-        <ScrollScrub direction="down" distance={32}>
-          <motion.div
-            initial={reduce ? false : { opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={VP}
-            transition={{ duration: 0.45, ease: EASE }}
-          >
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight mb-3 font-[family-name:var(--font-caveat)] sketch-underline inline-block">
-              Sobre mí
-            </h2>
-            <motion.div
-              className="graffiti-line mt-2"
-              initial={reduce ? false : { scaleX: 0 }}
-              whileInView={{ scaleX: 1 }}
-              viewport={VP}
-              transition={{ duration: 0.6, delay: 0.3, ease: EASE }}
-              style={{ transformOrigin: 'left' }}
-            />
-          </motion.div>
-        </ScrollScrub>
+        <SectionHeading index="01" label="Sobre mí" title="Quién soy" />
 
         {/* ── Cards grid ── */}
         <div className="grid md:grid-cols-2 gap-8 md:gap-12 mt-12">
@@ -157,7 +137,7 @@ export function About() {
               />
 
               <div className="flex items-start justify-between mb-4">
-                <h3 className="text-xl sm:text-2xl font-semibold font-[family-name:var(--font-caveat)]">
+                <h3 className="text-lg sm:text-xl font-semibold tracking-tight">
                   Mi Historia
                 </h3>
                 <span className="text-xs font-mono text-primary/40 font-bold select-none mt-1">
@@ -192,7 +172,7 @@ export function About() {
               transition={{ type: 'spring', stiffness: 300, damping: 20 }}
             >
               <div className="flex items-start justify-between mb-4">
-                <h3 className="text-xl sm:text-2xl font-semibold font-[family-name:var(--font-caveat)]">
+                <h3 className="text-lg sm:text-xl font-semibold tracking-tight">
                   Especialización
                 </h3>
                 <span className="text-xs font-mono text-primary/40 font-bold select-none mt-1">
@@ -239,7 +219,7 @@ export function About() {
         {/* ── Hextech modules ── */}
         <div className="mt-12">
           <motion.h3
-            className="text-xl sm:text-2xl font-semibold mb-6 font-[family-name:var(--font-caveat)]"
+            className="text-lg sm:text-xl font-semibold tracking-tight mb-6"
             initial={reduce ? false : { opacity: 0, x: -20 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={VP}

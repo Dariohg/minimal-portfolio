@@ -5,6 +5,7 @@ import { motion, useInView } from 'framer-motion'
 import { skillCategories } from '@/data/skills'
 import { SpotlightCard } from '@/components/ui/spotlight-card'
 import { InteractiveTerminal } from '@/components/interactive-terminal'
+import { SectionHeading } from '@/components/ui/section-heading'
 import { useSafeReducedMotion } from '@/hooks/use-safe-reduced-motion'
 
 // ─── Constants ─────────────────────────────────────────────────────────────────
@@ -22,14 +23,6 @@ type Level = keyof typeof LEVEL_CONFIG
 type Skill = typeof skillCategories[0]['skills'][0]
 
 // ─── Variants ──────────────────────────────────────────────────────────────────
-const typeContainer = {
-  hidden:  {},
-  visible: { transition: { staggerChildren: 0.03 } },
-}
-const letterVariant = {
-  hidden:  { opacity: 0 },
-  visible: { opacity: 1, transition: { duration: 0.01 } },
-}
 const skillsContainer = {
   hidden:  {},
   visible: { transition: { staggerChildren: 0.06 } },
@@ -167,7 +160,7 @@ function CategoryCard({
               >
                 // {moduleNum}
               </motion.span>
-              <h3 className="text-lg font-bold font-[family-name:var(--font-caveat)] neon-cyan">
+              <h3 className="text-base font-semibold tracking-tight neon-cyan">
                 {category.category}
               </h3>
             </div>
@@ -213,7 +206,6 @@ export function Skills() {
   const sectionRef = useRef<HTMLElement>(null)
   const inView     = useInView(sectionRef, { once: true, margin: '-100px' })
 
-  const ANALYSIS = 'ANÁLISIS DE'
 
   return (
     <section
@@ -235,61 +227,13 @@ export function Skills() {
 
       <div className="max-w-6xl mx-auto">
 
-        {/* ── Header ── */}
-        <div className="mb-16 flex flex-wrap items-start justify-between gap-6">
-          <div>
-
-            {/* "ANÁLISIS DE" — typewriter + persistent flicker */}
-            <div className="animate-flicker mb-1">
-              <motion.p
-                className="text-xs uppercase tracking-widest text-secondary font-mono"
-                variants={typeContainer}
-                initial={reduce ? false : 'hidden'}
-                whileInView="visible"
-                viewport={VP}
-              >
-                {ANALYSIS.split('').map((char, i) => (
-                  <motion.span key={i} variants={letterVariant}>
-                    {char === ' ' ? '\u00A0' : char}
-                  </motion.span>
-                ))}
-              </motion.p>
-            </div>
-
-            {/* "CAPACIDADES" */}
-            <motion.h2
-              className="text-4xl sm:text-5xl font-bold font-[family-name:var(--font-caveat)] neon-magenta leading-tight"
-              initial={reduce ? false : { opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={VP}
-              transition={{ duration: 0.4, delay: 0.15, ease: EASE }}
-            >
-              CAPACIDADES
-            </motion.h2>
-
-            {/* Graffiti line */}
-            <motion.div
-              className="graffiti-line mt-3 max-w-xs"
-              initial={reduce ? false : { scaleX: 0 }}
-              whileInView={{ scaleX: 1 }}
-              viewport={VP}
-              transition={{ duration: 0.6, delay: 0.4, ease: EASE }}
-              style={{ transformOrigin: 'left' }}
-            />
-
-            {/* Subtitle */}
-            <motion.p
-              className="text-sm text-muted-foreground/60 italic mt-3"
-              initial={reduce ? false : { opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              viewport={VP}
-              transition={{ duration: 0.5, delay: 0.55, ease: EASE }}
-            >
-              Herramientas y tecnologías que domino para construir soluciones robustas.
-            </motion.p>
-          </div>
-
-        </div>
+        <SectionHeading
+          index="02"
+          label="Habilidades"
+          title="Con qué construyo"
+          description="Las herramientas y tecnologías que uso a diario para llevar un producto de la idea a producción."
+          className="mb-16"
+        />
 
         {/* ── Row 1: Frontend + Backend ── */}
         <div className="grid md:grid-cols-2 gap-6 mb-6">

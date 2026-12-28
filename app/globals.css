@@ -161,6 +161,11 @@
     scroll-behavior: smooth;
   }
 
+  /* Al navegar a una sección, deja libre el espacio del header fijo */
+  section[id] {
+    scroll-margin-top: 2.5rem;
+  }
+
   /* ============================================================
      SCROLLBAR — Industrial Zaun style
      ============================================================ */
