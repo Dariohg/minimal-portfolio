@@ -50,6 +50,7 @@ export default function BubbleMenu({
 }: BubbleMenuProps) {
   const [isOpen, setIsOpen]           = useState(false)
   const [showOverlay, setShowOverlay] = useState(false)
+  const [isScrolled, setIsScrolled]   = useState(false)
 
   const overlayRef = useRef<HTMLDivElement>(null)
   const pillsRef   = useRef<HTMLAnchorElement[]>([])
@@ -115,6 +116,14 @@ export default function BubbleMenu({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen])
 
+  // El fondo de la barra solo aparece cuando hay contenido pasando por detrás
+  useEffect(() => {
+    const onScroll = () => setIsScrolled(window.scrollY > 24)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
   // ─── Grid math: always 3 cols, center last row ────────────────────────────
   const cols         = 3
   const lastRowCount = items.length % cols
@@ -124,6 +133,18 @@ export default function BubbleMenu({
 
   return (
     <>
+      {/* ── Fondo difuminado de la barra: se desvanece hacia abajo ─────────── */}
+      <div
+        aria-hidden
+        className={`${posClass} inset-x-0 top-0 z-[97] h-[104px] pointer-events-none bg-gradient-to-b from-background/85 via-background/60 to-transparent backdrop-blur-md transition-opacity duration-300 ${
+          isScrolled && !isOpen ? 'opacity-100' : 'opacity-0'
+        }`}
+        style={{
+          maskImage: 'linear-gradient(to bottom, black 55%, transparent)',
+          WebkitMaskImage: 'linear-gradient(to bottom, black 55%, transparent)',
+        }}
+      />
+
       {/* ── Top bar ─────────────────────────────────────────────────────────── */}
       <nav
         className={`${posClass} left-0 right-0 top-[1.5em] z-[99] flex items-center justify-between gap-4 px-5 pointer-events-none`}
