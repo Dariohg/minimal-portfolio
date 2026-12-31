@@ -1,5 +1,6 @@
 'use client'
 
+import { Doodles } from '@/components/ui/doodles'
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { skillCategories } from '@/data/skills'
@@ -294,12 +295,13 @@ export function InteractiveTerminal() {
 
   return (
     <div
-      className="sketch-card sketch-card-cyan p-5 h-full font-mono text-xs flex flex-col cursor-text"
+      className="doodle-card doodle-card-alt p-5 h-full font-mono text-xs flex flex-col cursor-text"
       onClick={() => {
         // No robar el foco si el usuario está seleccionando texto
         if (!window.getSelection()?.toString()) inputRef.current?.focus({ preventScroll: true })
       }}
     >
+      <Doodles variant={1} />
       <div className="flex items-center justify-between mb-2">
         <span className="text-secondary/80 tracking-wider">// TERMINAL</span>
         <span className="flex gap-1.5" aria-hidden>

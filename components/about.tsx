@@ -1,5 +1,6 @@
 'use client'
 
+import { Doodles } from '@/components/ui/doodles'
 import { motion } from 'framer-motion'
 import { useSafeReducedMotion } from '@/hooks/use-safe-reduced-motion'
 import { SectionHeading } from '@/components/ui/section-heading'
@@ -122,10 +123,11 @@ export function About() {
             transition={{ duration: 0.5, delay: 0.05, ease: EASE }}
           >
             <motion.div
-              className="sketch-card p-6 h-full transform-gpu"
+              className="doodle-card p-6 h-full transform-gpu"
               whileHover={{ y: -4 }}
               transition={{ type: 'spring', stiffness: 300, damping: 20 }}
             >
+              <Doodles variant={0} />
               <div className="flex items-start justify-between mb-4">
                 <h3 className="text-lg sm:text-xl font-semibold tracking-tight">
                   Mi Historia
@@ -157,10 +159,11 @@ export function About() {
             transition={{ duration: 0.5, delay: 0.1, ease: EASE }}
           >
             <motion.div
-              className="sketch-card p-6 h-full transform-gpu"
+              className="doodle-card doodle-card-alt p-6 h-full transform-gpu"
               whileHover={{ y: -4 }}
               transition={{ type: 'spring', stiffness: 300, damping: 20 }}
             >
+              <Doodles variant={1} />
               <div className="flex items-start justify-between mb-4">
                 <h3 className="text-lg sm:text-xl font-semibold tracking-tight">
                   Especialización
@@ -225,7 +228,7 @@ export function About() {
             whileInView="visible"
             viewport={VP}
           >
-            {HEXTECH_MODULES.map((mod) => (
+            {HEXTECH_MODULES.map((mod, i) => (
               /* Outer: entry animation via stagger variants */
               <motion.div
                 key={mod.title}
@@ -234,13 +237,14 @@ export function About() {
               >
                 {/* Inner: hover interactions */}
                 <motion.div
-                  className="sketch-card sketch-card-sm sketch-card-cyan p-5 h-full"
+                  className="doodle-card p-5 h-full"
                   initial="rest"
                   whileHover="hover"
                   whileTap={{ scale: 0.98 }}
                   animate={{ scale: 1, y: 0 }}
                   transition={{ type: 'spring', stiffness: 300, damping: 20 }}
                 >
+                  <Doodles variant={i + 2} />
                   {/* Hexagon icon — rotates on hover via variant propagation */}
                   <motion.div
                     className="mb-3 text-secondary/40"

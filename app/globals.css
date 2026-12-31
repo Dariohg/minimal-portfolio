@@ -340,46 +340,59 @@
   }
 
   /* ============================================================
-     SKETCH CARD — tarjeta única del sitio: trazo a mano doble y
-     sombra desplazada de color al pasar el mouse
+     DOODLE CARD — tarjeta única del sitio: barra de neón abajo y
+     garabatos a mano en las esquinas (ver components/ui/doodles.tsx)
      ============================================================ */
-  .sketch-card {
-    --sk-line: color-mix(in oklch, var(--foreground) 70%, transparent);
-    --sk-accent: var(--primary);
-    --sk-width: 2px;
+  .doodle-card {
     position: relative;
     background: var(--card);
-    border-radius: 255px 12px 225px 12px / 12px 225px 12px 255px;
-    transition: box-shadow 0.3s var(--ease-zaun);
+    border: 1px solid var(--border);
+    border-radius: 4px;
   }
-  /* Los trazos van en pseudo-elementos para que el filtro de lápiz
-     los haga temblar sin deformar el contenido */
-  .sketch-card::before,
-  .sketch-card::after {
+  /* Barra de neón en la base */
+  .doodle-card::after {
     content: '';
     position: absolute;
+    left: 12%;
+    right: 12%;
+    bottom: -1px;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--secondary), var(--primary));
+    box-shadow: 0 0 8px var(--primary), 0 0 22px color-mix(in oklch, var(--primary) 45%, transparent);
     pointer-events: none;
+  }
+  .doodle-card-alt::after { background: linear-gradient(90deg, var(--primary), var(--secondary)); }
+
+  .doodle-card .doodles {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .doodles path {
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
     filter: url(#pencil-filter);
   }
-  /* Trazo principal */
-  .sketch-card::after {
-    inset: 0;
-    border: var(--sk-width) solid var(--sk-line);
-    border-radius: inherit;
-    transition: border-color 0.3s var(--ease-zaun);
+  /* Trazo tenue siempre visible (también en pantallas táctiles) */
+  .doodles .ghost { stroke: color-mix(in oklch, var(--foreground) 22%, transparent); }
+  /* Trazo de color que se dibuja encima al pasar el mouse */
+  .doodles .ink {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 0.6s var(--ease-zaun);
   }
-  /* Segundo trazo, desfasado, como un boceto repasado */
-  .sketch-card::before {
-    inset: -4px;
-    border: 1.5px solid var(--sk-line);
-    border-radius: 12px 255px 12px 225px / 225px 12px 255px 12px;
-    opacity: 0.35;
-  }
-  .sketch-card:hover { box-shadow: 5px 5px 0 0 var(--sk-accent); }
-  .sketch-card:hover::after { border-color: var(--foreground); }
-  .sketch-card-cyan { --sk-accent: var(--secondary); }
-  .sketch-card-sm { --sk-width: 1.5px; }
-  .sketch-card-sm:hover { box-shadow: 4px 4px 0 0 var(--sk-accent); }
+  .doodles .ink.c1 { stroke: var(--primary); }
+  .doodles .ink.c2 { stroke: var(--secondary); }
+  .doodles .ink.d2 { transition-delay: 0.12s; }
+  .doodles .ink.d3 { transition-delay: 0.24s; }
+  .doodles .ink.d4 { transition-delay: 0.36s; }
+  .doodle-card:hover .doodles .ink { stroke-dashoffset: 0; }
 
   /* ============================================================
      EXISTING ANIMATIONS — preserved

@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useRef } from 'react'
+import { Doodles } from '@/components/ui/doodles'
+import { useRef } from 'react'
 import { motion, useInView } from 'framer-motion'
 import { skillCategories } from '@/data/skills'
 import { InteractiveTerminal } from '@/components/interactive-terminal'
@@ -121,7 +122,6 @@ function CategoryCard({
   delay: number
   reduce: boolean | null
 }) {
-  const [hovered, setHovered] = useState(false)
   const moduleNum = String(index + 1).padStart(2, '0')
 
   return (
@@ -132,23 +132,17 @@ function CategoryCard({
       viewport={VP}
       transition={{ duration: 0.7, delay: reduce ? 0 : delay, ease: EASE }}
     >
-      {/* Hover wrapper — propagates rest/hover variants + manages hextech-glow state */}
+      {/* Hover wrapper — propagates rest/hover variants */}
       <motion.div
-        className={`h-full transition-shadow duration-300 ${hovered ? 'hextech-glow' : ''}`}
+        className="h-full"
         variants={cardHoverVariant}
         initial="rest"
         whileHover="hover"
-        onHoverStart={() => setHovered(true)}
-        onHoverEnd={() => setHovered(false)}
       >
-        <div className="sketch-card p-5 h-full">
-          {/* Status dot */}
-          <div
-            className="absolute top-5 right-7 w-2 h-2 rounded-full bg-secondary animate-hextech-pulse status-dot-glow"
-          />
-
+        <div className={`doodle-card p-5 h-full ${index % 2 ? 'doodle-card-alt' : ''}`}>
+          <Doodles variant={index} />
           {/* Card header */}
-          <div className="flex items-baseline gap-3 mb-5 pr-6">
+          <div className="flex items-baseline gap-3 mb-5">
             <motion.span
               className="text-xs font-mono text-primary"
               variants={moduleNumVariant}

@@ -1,5 +1,6 @@
 'use client'
 
+import { Doodles } from '@/components/ui/doodles'
 import { SectionHeading } from '@/components/ui/section-heading'
 import { useRef } from 'react'
 import {
@@ -90,7 +91,8 @@ function ExperienceCard({
             whileHover="hover"
           >
             {/* Card shell */}
-            <div className="sketch-card">
+            <div className="doodle-card">
+              <Doodles variant={index} />
               <div className="p-6 md:p-8">
 
                 {/* ── Header row ── */}

@@ -1,5 +1,6 @@
 'use client'
 
+import { Doodles } from '@/components/ui/doodles'
 import { SectionHeading } from '@/components/ui/section-heading'
 import { education } from '@/data/education'
 import { GraduationCap, Award, BookOpen, ExternalLink } from 'lucide-react'
@@ -69,8 +70,9 @@ export function Education() {
                 {degrees.map((item, idx) => (
                   <div
                     key={idx}
-                    className="sketch-card sketch-card-cyan transition-transform duration-300 hover:-translate-y-1"
+                    className="doodle-card doodle-card-alt"
                   >
+                    <Doodles variant={2} />
                     <div className="p-6">
                       <h4 className="font-semibold tracking-tight text-xl mb-1 neon-cyan">
                         {item.degree}
@@ -112,7 +114,8 @@ export function Education() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {certifications.map((item, idx) => (
-                  <div key={idx} className="sketch-card sketch-card-sm flex flex-col gap-3 p-4">
+                  <div key={idx} className={`doodle-card flex flex-col gap-3 p-4 ${idx % 2 ? 'doodle-card-alt' : ''}`}>
+                    <Doodles variant={idx} />
                     <div>
                       <h4 className="font-semibold text-base leading-snug tracking-tight text-foreground">
                         {item.degree}
