@@ -1,4 +1,4 @@
-import { Github, Linkedin } from 'lucide-react'
+import { Github, Linkedin, FileText, ArrowUp } from 'lucide-react'
 
 function GraffitiX() {
   return (
@@ -12,6 +12,22 @@ function GraffitiX() {
   )
 }
 
+const NAV = [
+  { href: '#sobre-mi',    label: 'Sobre mí' },
+  { href: '#habilidades', label: 'Habilidades' },
+  { href: '#proyectos',   label: 'Proyectos' },
+  { href: '#experiencia', label: 'Experiencia' },
+  { href: '#educacion',   label: 'Educación' },
+  { href: '#contacto',    label: 'Contacto' },
+]
+
+const PROFILES = [
+  { href: 'https://github.com/Dariohg', icon: Github, label: 'GitHub' },
+  { href: 'https://www.linkedin.com/in/rubén-dario-hernandez-gonzález-549bbb249/', icon: Linkedin, label: 'LinkedIn' },
+]
+
+const linkClass = 'text-muted-foreground hover:text-foreground transition-colors duration-200'
+
 export function Footer() {
   return (
     <footer className="border-t border-border graffiti-bg relative">
@@ -19,41 +35,45 @@ export function Footer() {
         <GraffitiX />
       </div>
 
-      <div className="container mx-auto px-6 py-6">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-3">
+      <div className="container mx-auto px-4 sm:px-6 py-10">
+        <div className="mx-auto flex max-w-6xl flex-col gap-8 md:flex-row md:items-start md:justify-between">
 
-          {/* Left: logo + stack */}
-          <div className="flex flex-col items-center md:items-start gap-0.5">
-            <p className="flex items-center gap-2">
-              <span className="font-[family-name:var(--font-caveat)] text-sm font-bold logo-text">
-                &lt;Dariohg/&gt;
-              </span>
-              <span className="text-xs font-mono text-muted-foreground/50">— {new Date().getFullYear()}</span>
+          {/* Marca */}
+          <div className="space-y-2 text-center md:text-left">
+            <a href="#inicio" className="font-[family-name:var(--font-caveat)] text-2xl font-bold logo-text">
+              &lt;Dariohg/&gt;
+            </a>
+            <p className="text-sm text-muted-foreground">
+              Darío Hernández · Desarrollador Front-End
             </p>
           </div>
 
-          {/* Right: social icons */}
-          <div className="flex items-center gap-4">
-            <a
-              href="https://github.com/Dariohg"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-muted-foreground hover:text-primary transition-colors duration-200"
-            >
-              <Github className="h-4 w-4" />
-              <span className="sr-only">GitHub</span>
-            </a>
-            <a
-              href="https://www.linkedin.com/in/rubén-dario-hernandez-gonzález-549bbb249/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-muted-foreground hover:text-primary transition-colors duration-200"
-            >
-              <Linkedin className="h-4 w-4" />
-              <span className="sr-only">LinkedIn</span>
+          {/* Navegación */}
+          <nav aria-label="Secciones" className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm md:max-w-sm md:justify-start">
+            {NAV.map((l) => (
+              <a key={l.href} href={l.href} className={linkClass}>{l.label}</a>
+            ))}
+          </nav>
+
+          {/* Perfiles y CV */}
+          <div className="flex items-center justify-center gap-4">
+            {PROFILES.map(({ href, icon: Icon, label }) => (
+              <a key={label} href={href} target="_blank" rel="noopener noreferrer" className={linkClass} aria-label={label}>
+                <Icon className="h-5 w-5" />
+              </a>
+            ))}
+            <a href="/cv.pdf" download="CV-Ruben-Dario-Hernandez.pdf" className={`${linkClass} inline-flex items-center gap-1.5 text-sm`}>
+              <FileText className="h-4 w-4" />
+              CV
             </a>
           </div>
+        </div>
 
+        <div className="mx-auto mt-8 flex max-w-6xl flex-col items-center justify-between gap-3 border-t border-border/60 pt-6 text-xs text-muted-foreground sm:flex-row">
+          <p>© {new Date().getFullYear()} Darío Hernández. Hecho con Next.js y Tailwind CSS.</p>
+          <a href="#inicio" className={`${linkClass} inline-flex items-center gap-1`}>
+            Volver arriba <ArrowUp className="h-3.5 w-3.5" />
+          </a>
         </div>
       </div>
     </footer>

@@ -1,14 +1,12 @@
 'use client'
 
-import { motion } from 'framer-motion'
+import { Doodles } from '@/components/ui/doodles'
+import { SectionHeading } from '@/components/ui/section-heading'
 import { education } from '@/data/education'
-import { GraduationCap, Award, BookOpen, Sparkles, ExternalLink } from 'lucide-react'
+import { GraduationCap, Award, BookOpen, ExternalLink } from 'lucide-react'
 import { CredlyBadgeModal } from '@/components/CredlyBadgeModal'
-import { TextReveal } from '@/components/ui/text-reveal'
 
 // ─── Helpers ───────────────────────────────────────────────────────────────────
-const EASE = [0.16, 1, 0.3, 1] as const
-const VP   = { once: true, margin: '-20px' as const }
 
 function fmtPeriod(p: string) {
   // "2022 - 2025" → "//2022-2025"
@@ -37,7 +35,7 @@ export function Education() {
   return (
     <section
       id="educacion"
-      className="container mx-auto px-4 sm:px-6 pt-12 md:pt-16 pb-10 md:pb-14 bg-muted/30 graffiti-bg relative"
+      className="container mx-auto px-4 sm:px-6 pt-16 md:pt-24 pb-10 md:pb-14 bg-muted/30 graffiti-bg relative"
     >
       {/* Corner decoration */}
       <div className="absolute top-10 right-8 pointer-events-none" aria-hidden>
@@ -46,38 +44,13 @@ export function Education() {
 
       <div className="max-w-6xl mx-auto">
 
-        {/* ── Section header ── */}
-        <div className="mb-16">
-          {/* "ARCHIVO DE" label */}
-          <div className="animate-flicker mb-1">
-            <p className="text-xs font-mono uppercase tracking-widest text-secondary">
-              ARCHIVO DE
-            </p>
-          </div>
-
-          {/* h2 — neon-magenta + keep TextReveal */}
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight mb-4 font-[family-name:var(--font-caveat)] sketch-underline inline-block overflow-hidden neon-magenta">
-            <TextReveal text="Trayectoria & Aprendizaje" />
-          </h2>
-
-          {/* Subtitle — keep TextReveal */}
-          <div className="text-muted-foreground/70 max-w-2xl text-lg">
-            <TextReveal
-              text="Un recorrido por mi formación académica, certificaciones profesionales y las habilidades que sigo perfeccionando día a día."
-              delay={0.2}
-            />
-          </div>
-
-          {/* graffiti-line reveal */}
-          <motion.div
-            className="graffiti-line mt-4 max-w-sm"
-            initial={{ scaleX: 0 }}
-            whileInView={{ scaleX: 1 }}
-            viewport={VP}
-            transition={{ duration: 0.7, delay: 0.4, ease: EASE }}
-            style={{ transformOrigin: 'left' }}
-          />
-        </div>
+        <SectionHeading
+          index="05"
+          label="Educación"
+          title="Formación y credenciales"
+          description="Mi formación académica, las certificaciones que respaldan lo que hago y los cursos con los que sigo aprendiendo."
+          className="mb-16"
+        />
 
         <div className="flex flex-col lg:flex-row gap-8 lg:gap-16 relative">
 
@@ -97,22 +70,15 @@ export function Education() {
                 {degrees.map((item, idx) => (
                   <div
                     key={idx}
-                    className="bg-card relative overflow-hidden group hover:-translate-y-1 transition-transform duration-300"
-                    style={{
-                      border: '1px solid var(--border)',
-                      borderLeft: '3px solid var(--secondary)',
-                      borderRadius: '255px 8px 225px 8px / 8px 225px 8px 255px',
-                    }}
+                    className="doodle-card doodle-card-alt"
                   >
-                    {/* Hover glow circle — keep original */}
-                    <div className="absolute -right-4 -top-4 w-16 h-16 bg-secondary/5 rounded-full group-hover:scale-150 transition-transform duration-500" />
-
-                    <div className="p-6 relative z-10">
-                      <h4 className="font-bold font-[family-name:var(--font-caveat)] text-2xl mb-1 neon-cyan">
+                    <Doodles variant={2} />
+                    <div className="p-6">
+                      <h4 className="font-semibold tracking-tight text-xl mb-1 neon-cyan">
                         {item.degree}
                       </h4>
                       <p className="text-sm font-medium text-foreground/80">{item.institution}</p>
-                      <p className="text-xs font-mono text-primary/60 mt-2">
+                      <p className="text-xs font-mono text-primary/80 mt-2">
                         {fmtPeriod(item.period)}
                       </p>
                       {item.description && (
@@ -123,36 +89,6 @@ export function Education() {
                     </div>
                   </div>
                 ))}
-              </div>
-
-              {/* Protocolo de Mejora Continua (decorative block) */}
-              <div
-                className="hidden lg:block p-6 bg-card/80 sketch-border hextech-glow relative overflow-hidden"
-              >
-                <div className="absolute top-0 right-0 p-4 opacity-10">
-                  <Sparkles className="w-12 h-12 text-secondary" />
-                </div>
-
-                <p className="text-xs font-mono text-secondary/60 uppercase tracking-wider mb-2">
-                  // PROTOCOLO DE MEJORA CONTINUA
-                </p>
-                <p className="text-sm text-muted-foreground text-balance mb-4 leading-relaxed">
-                  "El software no se detiene, y yo tampoco. Mi enfoque es la mejora continua y la adaptación a nuevas arquitecturas."
-                </p>
-
-                <div className="flex items-center gap-2">
-                  <div className="h-1.5 flex-1 bg-primary/10 rounded-none overflow-hidden">
-                    <div
-                      className="h-full w-3/4 animate-pulse"
-                      style={{
-                        background: 'linear-gradient(90deg, var(--secondary), var(--primary))',
-                      }}
-                    />
-                  </div>
-                  <span className="text-xs font-mono text-muted-foreground/60">
-                    ACTUALIZANDO MÓDULOS...
-                  </span>
-                </div>
               </div>
 
             </div>
@@ -169,7 +105,7 @@ export function Education() {
                   Cursos y credenciales
                 </h3>
               </div>
-              <p className="text-xs font-mono text-primary/50 uppercase tracking-wider mb-5">
+              <p className="text-xs font-mono text-primary/80 uppercase tracking-wider mb-5">
                 // INSIGNIAS DE MISIÓN COMPLETADA
               </p>
 
@@ -178,62 +114,45 @@ export function Education() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {certifications.map((item, idx) => (
-                  <div
-                    key={idx}
-                    className="bg-card hover:shadow-md transition-all duration-300 flex flex-col h-full"
-                    style={{
-                      border: '1px solid var(--border)',
-                      borderLeft: '3px solid var(--primary)',
-                    }}
-                  >
-                    <div className="flex-1 p-5">
-                      <h4 className="font-semibold mb-2 text-lg leading-tight font-[family-name:var(--font-caveat)] text-foreground">
+                  <div key={idx} className={`doodle-card flex flex-col gap-3 p-4 ${idx % 2 ? 'doodle-card-alt' : ''}`}>
+                    <Doodles variant={idx} />
+                    <div>
+                      <h4 className="font-semibold text-base leading-snug tracking-tight text-foreground">
                         {item.degree}
                       </h4>
-                      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                        <span className="sketch-border text-xs text-secondary font-mono px-2 py-0.5">
-                          {item.institution}
-                        </span>
-                        <span className="text-xs font-mono text-primary/50">
-                          {fmtPeriod(item.period)}
-                        </span>
-                      </div>
                       {item.description && (
-                        <p className="text-xs text-muted-foreground/60 line-clamp-2 mt-2 leading-relaxed">
+                        <p className="mt-1 text-sm leading-relaxed text-muted-foreground line-clamp-2">
                           {item.description}
                         </p>
                       )}
                     </div>
 
-                    {/* Credential button */}
-                    <div
-                      className="px-5 py-3 mt-auto"
-                      style={{ borderTop: '1px dashed var(--border)' }}
-                    >
-                      {item.badgeId ? (
-                        <div className="flex justify-end">
+                    {/* Emisor · año · enlace en una sola línea */}
+                    <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-2">
+                      <span className="sketch-border text-xs text-secondary font-mono px-2 py-0.5">
+                        {item.institution}
+                      </span>
+                      <span className="text-xs font-mono text-muted-foreground">
+                        {item.period}
+                      </span>
+                      <span className="ml-auto">
+                        {item.badgeId ? (
                           <CredlyBadgeModal
                             badgeId={item.badgeId}
                             degree={item.degree}
                             description={item.description}
                           />
-                        </div>
-                      ) : item.url ? (
-                        <div className="flex justify-end">
+                        ) : item.url ? (
                           <a
                             href={item.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="mt-2 inline-flex items-center py-1 text-base font-medium text-primary hover:underline"
+                            className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
                           >
-                            Ver Credencial <ExternalLink className="ml-1 w-4 h-4" />
+                            Ver credencial <ExternalLink className="w-3.5 h-3.5" />
                           </a>
-                        </div>
-                      ) : (
-                        <p className="text-xs font-mono text-muted-foreground/30 text-right">
-                          [CREDENCIAL NO DISPONIBLE]
-                        </p>
-                      )}
+                        ) : null}
+                      </span>
                     </div>
                   </div>
                 ))}
@@ -252,7 +171,7 @@ export function Education() {
                     Cursos Especializados
                   </h3>
                 </div>
-                <p className="text-xs font-mono text-primary/50 uppercase tracking-wider mb-5">
+                <p className="text-xs font-mono text-primary/80 uppercase tracking-wider mb-5">
                   // MÓDULOS DE ENTRENAMIENTO ADICIONAL
                 </p>
 
@@ -269,10 +188,10 @@ export function Education() {
                         </span>
                         <div>
                           <h4 className="font-medium text-sm text-foreground">{item.degree}</h4>
-                          <p className="text-xs text-muted-foreground/50">{item.institution}</p>
+                          <p className="text-xs text-muted-foreground">{item.institution}</p>
                         </div>
                       </div>
-                      <span className="text-xs font-mono text-primary/60 bg-muted/50 px-2 py-0.5 shrink-0 ml-4">
+                      <span className="text-xs font-mono text-primary/80 bg-muted/50 px-2 py-0.5 shrink-0 ml-4">
                         {fmtPeriod(item.period)}
                       </span>
                     </div>

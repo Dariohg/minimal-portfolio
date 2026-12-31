@@ -1,8 +1,9 @@
 // components/contact.tsx
 'use client'
 
+import { SectionHeading } from '@/components/ui/section-heading'
 import { Button } from "@/components/ui/button"
-import { Mail, Github, Linkedin } from "lucide-react"
+import { Mail, Github, Linkedin, FileText, Copy, Check } from "lucide-react"
 import React, { useState } from "react"
 import { motion } from "framer-motion"
 import {
@@ -17,54 +18,45 @@ import {
 } from "@/components/ui/drawer"
 import { ContactForm } from "@/components/contact-form"
 
-const EASE = [0.16, 1, 0.3, 1] as const
-const VP   = { once: true, margin: '-20px' as const }
+const EMAIL = 'rubendarioh99@gmail.com'
 
-const socialLinks = [
-  {
-    href:  'https://github.com/Dariohg',
-    icon:  Github,
-    label: 'GitHub',
-    hoverColor: 'oklch(0.92 0.02 80)',
-    hoverGlow:  '0 0 10px oklch(0.92 0.02 80 / 0.6)',
-  },
-  {
-    href:  'https://www.linkedin.com/in/rubén-dario-hernandez-gonzález-549bbb249/',
-    icon:  Linkedin,
-    label: 'LinkedIn',
-    hoverColor: '#0077b5',
-    hoverGlow:  '0 0 10px #0077b5aa',
-  },
+const profileLinks = [
+  { href: 'https://github.com/Dariohg', icon: Github, label: 'GitHub', external: true },
+  { href: 'https://www.linkedin.com/in/rubén-dario-hernandez-gonzález-549bbb249/', icon: Linkedin, label: 'LinkedIn', external: true },
+  { href: '/cv.pdf', icon: FileText, label: 'Descargar CV', external: false },
 ]
 
-function SocialIcon({
-  href, icon: Icon, label, hoverColor, hoverGlow,
-}: typeof socialLinks[0]) {
-  const [hovered, setHovered] = useState(false)
+// Correo visible con botón para copiarlo: lo más rápido para quien recluta
+function CopyEmail() {
+  const [copied, setCopied] = useState(false)
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch {
+      window.location.href = `mailto:${EMAIL}`
+    }
+  }
 
   return (
-    <motion.a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="relative flex flex-col items-center gap-1"
-      onHoverStart={() => setHovered(true)}
-      onHoverEnd={() => setHovered(false)}
-      whileHover={{ scale: 1.2, y: -3 }}
-      transition={{ type: 'spring', stiffness: 400, damping: 15 }}
-      style={{ color: hovered ? hoverColor : undefined, filter: hovered ? `drop-shadow(${hoverGlow})` : undefined }}
-    >
-      <Icon className="h-6 w-6 text-muted-foreground transition-colors duration-200" style={{ color: hovered ? hoverColor : undefined }} />
-      <motion.span
-        initial={{ opacity: 0, y: 4 }}
-        animate={{ opacity: hovered ? 1 : 0, y: hovered ? 0 : 4 }}
-        transition={{ duration: 0.15 }}
-        className="absolute -bottom-5 text-xs font-mono text-muted-foreground whitespace-nowrap pointer-events-none"
+    <div className="mx-auto flex w-full max-w-sm items-center justify-between gap-3 rounded-md border border-border bg-card/70 py-1.5 pl-4 pr-1.5">
+      <a href={`mailto:${EMAIL}`} className="truncate font-mono text-sm text-foreground/90 hover:text-primary transition-colors">
+        {EMAIL}
+      </a>
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        onClick={copy}
+        className="shrink-0 gap-1.5 text-muted-foreground hover:text-foreground"
+        aria-label={copied ? 'Correo copiado' : 'Copiar correo'}
       >
-        {label}
-      </motion.span>
-      <span className="sr-only">{label}</span>
-    </motion.a>
+        {copied ? <Check className="h-4 w-4 text-secondary" /> : <Copy className="h-4 w-4" />}
+        <span aria-live="polite">{copied ? 'Copiado' : 'Copiar'}</span>
+      </Button>
+    </div>
   )
 }
 
@@ -75,29 +67,7 @@ export function Contact() {
     <section id="contacto" className="container mx-auto px-6 pt-12 md:pt-16 pb-14 md:pb-20">
       <div className="max-w-2xl mx-auto text-center">
 
-        {/* Section label */}
-        <div className="animate-flicker mb-2">
-          <p className="text-xs font-mono uppercase tracking-widest text-secondary">
-            // CANAL DE COMUNICACIÓN
-          </p>
-        </div>
-
-        {/* Heading */}
-        <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-3 font-[family-name:var(--font-caveat)]">
-          <span className="neon-magenta">Trabajemos juntos</span>
-        </h2>
-
-        {/* Graffiti line */}
-        <div className="flex justify-center mb-6">
-          <motion.div
-            className="graffiti-line max-w-xs w-full"
-            initial={{ scaleX: 0 }}
-            whileInView={{ scaleX: 1 }}
-            viewport={VP}
-            transition={{ duration: 0.6, delay: 0.3, ease: EASE }}
-            style={{ transformOrigin: 'left' }}
-          />
-        </div>
+        <SectionHeading index="06" label="Contacto" title="Trabajemos juntos" align="center" className="mb-6" />
 
         {/* Description */}
         <p className="text-lg text-muted-foreground mb-8 text-balance">
@@ -108,7 +78,7 @@ export function Contact() {
         <Drawer open={open} onOpenChange={setOpen}>
           <DrawerTrigger asChild>
             <motion.div
-              className="inline-block mb-10"
+              className="inline-block mb-8"
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               transition={{ type: 'spring', stiffness: 300, damping: 20 }}
@@ -131,7 +101,7 @@ export function Contact() {
           >
             <div className="mx-auto w-full max-w-md">
               <DrawerHeader>
-                <DrawerTitle className="text-2xl font-[family-name:var(--font-caveat)] text-center neon-cyan">
+                <DrawerTitle className="text-xl font-semibold tracking-tight text-center neon-cyan">
                   Envíame un mensaje
                 </DrawerTitle>
                 <DrawerDescription className="text-center text-muted-foreground">
@@ -156,10 +126,25 @@ export function Contact() {
           </DrawerContent>
         </Drawer>
 
-        {/* Social links */}
-        <div className="flex items-center justify-center gap-10 mt-4">
-          {socialLinks.map((s) => (
-            <SocialIcon key={s.label} {...s} />
+        {/* Correo y perfiles */}
+        <p className="mb-3 font-mono text-xs uppercase tracking-widest text-muted-foreground">
+          o escríbeme directo
+        </p>
+        <CopyEmail />
+
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          {profileLinks.map(({ href, icon: Icon, label, external }) => (
+            <a
+              key={label}
+              href={href}
+              {...(external
+                ? { target: '_blank', rel: 'noopener noreferrer' }
+                : { download: 'CV-Ruben-Dario-Hernandez.pdf' })}
+              className="inline-flex items-center gap-2 rounded-md border border-border px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground"
+            >
+              <Icon className="h-4 w-4" />
+              {label}
+            </a>
           ))}
         </div>
 

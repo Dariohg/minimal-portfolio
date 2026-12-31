@@ -102,7 +102,7 @@ function getAdminEmailHtml(name: string, email: string, message: string) {
     return `
     <div style="${styles.container}">
       <div style="${styles.header}">
-        <span style="${styles.logo}">Dario Hernandez</span>
+        <span style="${styles.logo}">Darío Hernández</span>
       </div>
       
       <div style="${styles.contentBox}">
@@ -134,7 +134,7 @@ function getUserConfirmationHtml(name: string) {
     return `
     <div style="${styles.container}">
       <div style="${styles.header}">
-        <span style="${styles.logo}">Dario Hernandez</span>
+        <span style="${styles.logo}">Darío Hernández</span>
       </div>
       
       <div style="${styles.contentBox}">
@@ -158,7 +158,7 @@ function getUserConfirmationHtml(name: string) {
       </div>
       
       <div style="${styles.footer}">
-        &copy; ${new Date().getFullYear()} Dario Hernandez. Desarrollador Front-End.<br>
+        &copy; ${new Date().getFullYear()} Darío Hernández. Desarrollador Front-End.<br>
         Este es un mensaje automático, por favor no respondas a este correo.
       </div>
     </div>
@@ -200,7 +200,7 @@ export async function sendEmail(data: unknown) {
         await mg.messages.create(domain, {
             from: fromAddress,
             to: [email],
-            subject: `He recibido tu mensaje - Dario Hernandez`,
+            subject: `He recibido tu mensaje - Darío Hernández`,
             text: `Hola ${name}, gracias por contactarme.`,
             html: getUserConfirmationHtml(name),
         })

@@ -71,7 +71,7 @@ export function ProjectCardBanner({ title }: ProjectCardBannerProps) {
                 transition={{ duration: 0.6, type: 'spring', stiffness: 100 }}
                 className="relative z-10 text-center pointer-events-none"
             >
-                <h3 className="text-lg sm:text-xl md:text-2xl font-bold font-[family-name:var(--font-caveat)] uppercase text-foreground/80">
+                <h3 className="text-base sm:text-lg md:text-xl font-semibold uppercase tracking-wide text-foreground/80">
                     {title}
                 </h3>
             </motion.div>

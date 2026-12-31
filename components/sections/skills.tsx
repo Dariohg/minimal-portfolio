@@ -1,10 +1,11 @@
 'use client'
 
-import { useState, useRef } from 'react'
+import { Doodles } from '@/components/ui/doodles'
+import { useRef } from 'react'
 import { motion, useInView } from 'framer-motion'
 import { skillCategories } from '@/data/skills'
-import { SpotlightCard } from '@/components/ui/spotlight-card'
 import { InteractiveTerminal } from '@/components/interactive-terminal'
+import { SectionHeading } from '@/components/ui/section-heading'
 import { useSafeReducedMotion } from '@/hooks/use-safe-reduced-motion'
 
 // ─── Constants ─────────────────────────────────────────────────────────────────
@@ -22,14 +23,6 @@ type Level = keyof typeof LEVEL_CONFIG
 type Skill = typeof skillCategories[0]['skills'][0]
 
 // ─── Variants ──────────────────────────────────────────────────────────────────
-const typeContainer = {
-  hidden:  {},
-  visible: { transition: { staggerChildren: 0.03 } },
-}
-const letterVariant = {
-  hidden:  { opacity: 0 },
-  visible: { opacity: 1, transition: { duration: 0.01 } },
-}
 const skillsContainer = {
   hidden:  {},
   visible: { transition: { staggerChildren: 0.06 } },
@@ -129,7 +122,6 @@ function CategoryCard({
   delay: number
   reduce: boolean | null
 }) {
-  const [hovered, setHovered] = useState(false)
   const moduleNum = String(index + 1).padStart(2, '0')
 
   return (
@@ -140,51 +132,40 @@ function CategoryCard({
       viewport={VP}
       transition={{ duration: 0.7, delay: reduce ? 0 : delay, ease: EASE }}
     >
-      {/* Hover wrapper — propagates rest/hover variants + manages hextech-glow state */}
+      {/* Hover wrapper — propagates rest/hover variants */}
       <motion.div
-        className={`h-full transition-shadow duration-300 ${hovered ? 'hextech-glow' : ''}`}
+        className="h-full"
         variants={cardHoverVariant}
         initial="rest"
         whileHover="hover"
-        onHoverStart={() => setHovered(true)}
-        onHoverEnd={() => setHovered(false)}
       >
-        <SpotlightCard className="h-full">
-          <div
-            className="sketch-border bg-card graffiti-bg p-5 h-full relative overflow-hidden"
-            style={{ borderLeftColor: 'var(--primary)', borderLeftWidth: '3px' }}
-          >
-            {/* Status dot */}
-            <div
-              className="absolute top-4 right-4 w-2 h-2 rounded-full bg-secondary animate-hextech-pulse status-dot-glow"
-            />
-
-            {/* Card header */}
-            <div className="flex items-baseline gap-3 mb-5 pr-6">
-              <motion.span
-                className="text-xs font-mono text-primary"
-                variants={moduleNumVariant}
-              >
-                // {moduleNum}
-              </motion.span>
-              <h3 className="text-lg font-bold font-[family-name:var(--font-caveat)] neon-cyan">
-                {category.category}
-              </h3>
-            </div>
-
-            {/* Skills list */}
-            <motion.div
-              variants={skillsContainer}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: '-40px' }}
+        <div className={`doodle-card p-5 h-full ${index % 2 ? 'doodle-card-alt' : ''}`}>
+          <Doodles variant={index} />
+          {/* Card header */}
+          <div className="flex items-baseline gap-3 mb-5">
+            <motion.span
+              className="text-xs font-mono text-primary"
+              variants={moduleNumVariant}
             >
-              {category.skills.map((skill) => (
-                <SkillItem key={skill.name} skill={skill} />
-              ))}
-            </motion.div>
+              // {moduleNum}
+            </motion.span>
+            <h3 className="text-base font-semibold tracking-tight neon-cyan">
+              {category.category}
+            </h3>
           </div>
-        </SpotlightCard>
+
+          {/* Skills list */}
+          <motion.div
+            variants={skillsContainer}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: '-40px' }}
+          >
+            {category.skills.map((skill) => (
+              <SkillItem key={skill.name} skill={skill} />
+            ))}
+          </motion.div>
+        </div>
       </motion.div>
     </motion.div>
   )
@@ -200,9 +181,7 @@ function TerminalCard({ delay, reduce }: { delay: number; reduce: boolean | null
       viewport={VP}
       transition={{ duration: 0.7, delay: reduce ? 0 : delay, ease: EASE }}
     >
-      <SpotlightCard className="h-full">
-        <InteractiveTerminal />
-      </SpotlightCard>
+      <InteractiveTerminal />
     </motion.div>
   )
 }
@@ -213,7 +192,6 @@ export function Skills() {
   const sectionRef = useRef<HTMLElement>(null)
   const inView     = useInView(sectionRef, { once: true, margin: '-100px' })
 
-  const ANALYSIS = 'ANÁLISIS DE'
 
   return (
     <section
@@ -235,61 +213,13 @@ export function Skills() {
 
       <div className="max-w-6xl mx-auto">
 
-        {/* ── Header ── */}
-        <div className="mb-16 flex flex-wrap items-start justify-between gap-6">
-          <div>
-
-            {/* "ANÁLISIS DE" — typewriter + persistent flicker */}
-            <div className="animate-flicker mb-1">
-              <motion.p
-                className="text-xs uppercase tracking-widest text-secondary font-mono"
-                variants={typeContainer}
-                initial={reduce ? false : 'hidden'}
-                whileInView="visible"
-                viewport={VP}
-              >
-                {ANALYSIS.split('').map((char, i) => (
-                  <motion.span key={i} variants={letterVariant}>
-                    {char === ' ' ? '\u00A0' : char}
-                  </motion.span>
-                ))}
-              </motion.p>
-            </div>
-
-            {/* "CAPACIDADES" */}
-            <motion.h2
-              className="text-4xl sm:text-5xl font-bold font-[family-name:var(--font-caveat)] neon-magenta leading-tight"
-              initial={reduce ? false : { opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={VP}
-              transition={{ duration: 0.4, delay: 0.15, ease: EASE }}
-            >
-              CAPACIDADES
-            </motion.h2>
-
-            {/* Graffiti line */}
-            <motion.div
-              className="graffiti-line mt-3 max-w-xs"
-              initial={reduce ? false : { scaleX: 0 }}
-              whileInView={{ scaleX: 1 }}
-              viewport={VP}
-              transition={{ duration: 0.6, delay: 0.4, ease: EASE }}
-              style={{ transformOrigin: 'left' }}
-            />
-
-            {/* Subtitle */}
-            <motion.p
-              className="text-sm text-muted-foreground/60 italic mt-3"
-              initial={reduce ? false : { opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              viewport={VP}
-              transition={{ duration: 0.5, delay: 0.55, ease: EASE }}
-            >
-              Herramientas y tecnologías que domino para construir soluciones robustas.
-            </motion.p>
-          </div>
-
-        </div>
+        <SectionHeading
+          index="02"
+          label="Habilidades"
+          title="Con qué construyo"
+          description="Las herramientas y tecnologías que uso a diario para llevar un producto de la idea a producción."
+          className="mb-16"
+        />
 
         {/* ── Row 1: Frontend + Backend ── */}
         <div className="grid md:grid-cols-2 gap-6 mb-6">

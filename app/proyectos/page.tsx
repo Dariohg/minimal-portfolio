@@ -163,7 +163,7 @@ function StackCard({ project, index, total }: { project: ProjectType; index: num
 
             {/* Title */}
             <h2
-              className={`text-3xl sm:text-4xl xl:text-6xl font-bold font-[family-name:var(--font-caveat)] leading-tight transition-all duration-300 ${isHovered ? 'neon-cyan' : 'text-foreground'}`}
+              className={`text-2xl sm:text-3xl xl:text-5xl font-semibold tracking-tight leading-tight transition-all duration-300 ${isHovered ? 'neon-cyan' : 'text-foreground'}`}
             >
               {project.title}
             </h2>
@@ -281,7 +281,7 @@ function StackCard({ project, index, total }: { project: ProjectType; index: num
               animate={{ opacity: isHovered ? 1 : 0 }}
               transition={{ duration: 0.25, ease: 'easeInOut' }}
             >
-              <h3 className="text-2xl font-bold font-[family-name:var(--font-caveat)] neon-cyan leading-tight line-clamp-2">
+              <h3 className="text-xl font-semibold tracking-tight neon-cyan leading-tight line-clamp-2">
                 {project.title}
               </h3>
               <p className="text-foreground/70 text-sm leading-relaxed line-clamp-5">
@@ -341,7 +341,7 @@ function SimpleCard({ project }: { project: ProjectType }) {
             {project.category}
           </span>
         </div>
-        <h2 className="text-3xl md:text-4xl font-bold font-[family-name:var(--font-caveat)] leading-tight">
+        <h2 className="text-2xl md:text-3xl font-semibold tracking-tight leading-tight">
           {project.title}
         </h2>
         <p className="text-muted-foreground text-sm leading-relaxed">
@@ -505,7 +505,7 @@ export default function ProyectosPage() {
               transition={{ duration: 0.8, delay: 0.9, ease: EASE }}
             />
             <motion.span
-              className="text-xs font-mono uppercase tracking-widest text-secondary/50 animate-hextech-pulse"
+              className="text-xs font-mono uppercase tracking-widest text-secondary/80 animate-hextech-pulse"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.5, delay: 1.5 }}

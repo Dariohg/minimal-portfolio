@@ -1,6 +1,8 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { Doodles } from '@/components/ui/doodles'
+import { SectionHeading } from '@/components/ui/section-heading'
+import { useRef } from 'react'
 import {
   motion,
   useScroll,
@@ -11,7 +13,6 @@ import { useSafeReducedMotion } from '@/hooks/use-safe-reduced-motion'
 
 // ─── Constants ─────────────────────────────────────────────────────────────────
 const EASE = [0.16, 1, 0.3, 1] as const
-const VP   = { once: true, margin: '-20px' as const }
 
 // ─── Helpers ───────────────────────────────────────────────────────────────────
 function formatPeriod(p: string) {
@@ -51,7 +52,6 @@ function ExperienceCard({
   reduce: boolean | null
 }) {
   const ref     = useRef<HTMLDivElement>(null)
-  const [hovered, setHovered] = useState(false)
 
   const num   = String(index + 1).padStart(2, '0')
 
@@ -89,37 +89,15 @@ function ExperienceCard({
             variants={cardHoverVariant}
             initial="rest"
             whileHover="hover"
-            onHoverStart={() => setHovered(true)}
-            onHoverEnd={() => setHovered(false)}
-            className={`transition-shadow duration-300 ${hovered ? 'hextech-glow' : ''}`}
           >
             {/* Card shell */}
-            <div
-              className="bg-card/90 backdrop-blur-sm relative overflow-hidden"
-              style={{
-                border: '1px solid var(--border)',
-                borderLeft: '4px solid var(--primary)',
-              }}
-            >
-              {/* Decorative background number */}
-              <span
-                className="absolute bottom-2 right-4 font-[family-name:var(--font-caveat)] pointer-events-none select-none"
-                style={{
-                  fontSize: '15vw',
-                  lineHeight: 1,
-                  color: 'color-mix(in oklch, var(--primary) 6%, transparent)',
-                  zIndex: 0,
-                }}
-                aria-hidden
-              >
-                {num}
-              </span>
-
-              <div className="relative z-10 p-6 md:p-8">
+            <div className="doodle-card">
+              <Doodles variant={index} />
+              <div className="p-6 md:p-8">
 
                 {/* ── Header row ── */}
                 <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-                  <span className="text-xs font-mono text-primary/50 tracking-wider">
+                  <span className="text-xs font-mono text-primary/80 tracking-wider">
                     CONTRATO #{num}
                   </span>
                 </div>
@@ -131,26 +109,26 @@ function ExperienceCard({
 
                   {/* Left: company, role, description, date */}
                   <div>
-                    <h3 className="text-3xl md:text-4xl font-bold font-[family-name:var(--font-caveat)] neon-cyan leading-tight mb-2">
+                    <h3 className="text-2xl md:text-3xl font-semibold tracking-tight neon-cyan leading-tight mb-2">
                       {exp.company}
                     </h3>
 
-                    <div className="flex items-center gap-2 mb-3">
+                    <div className="flex items-start gap-2 mb-3">
                       <motion.span
-                        className="text-primary font-mono text-sm shrink-0"
+                        className="text-primary font-mono text-sm leading-relaxed shrink-0"
                         variants={roleArrowVariant}
                         transition={{ type: 'spring', stiffness: 400, damping: 20 }}
                       >
                         {'>'}
                       </motion.span>
-                      <span className="font-mono text-sm text-foreground/80">{exp.role}</span>
+                      <span className="text-sm font-medium leading-relaxed text-foreground/90">{exp.role}</span>
                     </div>
 
                     <p className="text-sm text-muted-foreground leading-relaxed">
                       {exp.description}
                     </p>
 
-                    <div className="text-xs font-mono text-primary/60 mt-4">
+                    <div className="text-xs font-mono text-primary/80 mt-4">
                       {formatPeriod(exp.period)}
                     </div>
                   </div>
@@ -210,44 +188,9 @@ export function Experience() {
 
   return (
     <section id="experiencia" className="container mx-auto px-4 sm:px-6 pt-16 md:pt-24 pb-8 md:pb-10 overflow-hidden relative">
-      <div className="max-w-[900px] mx-auto">
+      <div className="max-w-6xl mx-auto">
 
-        {/* ── Section header ── */}
-        <div className="mb-16 flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <div className="animate-flicker mb-1">
-              <motion.p
-                className="text-xs uppercase tracking-widest text-secondary font-mono"
-                initial={reduce ? false : { opacity: 0 }}
-                whileInView={{ opacity: 1 }}
-                viewport={VP}
-                transition={{ duration: 0.4, ease: EASE }}
-              >
-                REGISTRO DE
-              </motion.p>
-            </div>
-
-            <motion.h2
-              className="text-4xl sm:text-5xl font-bold font-[family-name:var(--font-caveat)] neon-magenta leading-tight"
-              initial={reduce ? false : { opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={VP}
-              transition={{ duration: 0.45, ease: EASE }}
-            >
-              EXPERIENCIA
-            </motion.h2>
-
-            <motion.div
-              className="graffiti-line mt-3 max-w-[220px]"
-              initial={reduce ? false : { scaleX: 0 }}
-              whileInView={{ scaleX: 1 }}
-              viewport={VP}
-              transition={{ duration: 0.6, delay: 0.4, ease: EASE }}
-              style={{ transformOrigin: 'left' }}
-            />
-          </div>
-
-        </div>
+        <SectionHeading index="04" label="Experiencia" title="Dónde he trabajado" className="mb-16" />
 
         {/* ── Sticky stack ── */}
         <div style={{ position: 'relative' }}>

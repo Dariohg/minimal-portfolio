@@ -1,8 +1,9 @@
 'use client'
 
+import { Doodles } from '@/components/ui/doodles'
 import { motion } from 'framer-motion'
-import { ScrollScrub } from '@/components/ui/scroll-scrub'
 import { useSafeReducedMotion } from '@/hooks/use-safe-reduced-motion'
+import { SectionHeading } from '@/components/ui/section-heading'
 
 // ─── Constants ─────────────────────────────────────────────────────────────────
 const EASE = [0.16, 1, 0.3, 1] as const
@@ -107,29 +108,9 @@ export function About() {
         <GraffitiX />
       </div>
 
-      <div className="max-w-4xl mx-auto">
+      <div className="max-w-6xl mx-auto">
 
-        {/* ── Title ── */}
-        <ScrollScrub direction="down" distance={32}>
-          <motion.div
-            initial={reduce ? false : { opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={VP}
-            transition={{ duration: 0.45, ease: EASE }}
-          >
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight mb-3 font-[family-name:var(--font-caveat)] sketch-underline inline-block">
-              Sobre mí
-            </h2>
-            <motion.div
-              className="graffiti-line mt-2"
-              initial={reduce ? false : { scaleX: 0 }}
-              whileInView={{ scaleX: 1 }}
-              viewport={VP}
-              transition={{ duration: 0.6, delay: 0.3, ease: EASE }}
-              style={{ transformOrigin: 'left' }}
-            />
-          </motion.div>
-        </ScrollScrub>
+        <SectionHeading index="01" label="Sobre mí" title="Quién soy" />
 
         {/* ── Cards grid ── */}
         <div className="grid md:grid-cols-2 gap-8 md:gap-12 mt-12">
@@ -142,22 +123,13 @@ export function About() {
             transition={{ duration: 0.5, delay: 0.05, ease: EASE }}
           >
             <motion.div
-              className="sketch-box p-6 bg-card h-full relative overflow-hidden transform-gpu"
+              className="doodle-card p-6 h-full transform-gpu"
               whileHover={{ y: -4 }}
               transition={{ type: 'spring', stiffness: 300, damping: 20 }}
             >
-              {/* Top border — draws left → right on scroll enter */}
-              <motion.div
-                className="absolute top-0 left-0 right-0 h-[2px] bg-primary"
-                initial={reduce ? false : { scaleX: 0 }}
-                whileInView={{ scaleX: 1 }}
-                viewport={VP}
-                transition={{ duration: 0.6, delay: 0.5, ease: EASE }}
-                style={{ transformOrigin: 'left' }}
-              />
-
+              <Doodles variant={0} />
               <div className="flex items-start justify-between mb-4">
-                <h3 className="text-xl sm:text-2xl font-semibold font-[family-name:var(--font-caveat)]">
+                <h3 className="text-lg sm:text-xl font-semibold tracking-tight">
                   Mi Historia
                 </h3>
                 <span className="text-xs font-mono text-primary/40 font-bold select-none mt-1">
@@ -187,12 +159,13 @@ export function About() {
             transition={{ duration: 0.5, delay: 0.1, ease: EASE }}
           >
             <motion.div
-              className="sketch-box p-6 bg-card h-full relative overflow-hidden transform-gpu"
+              className="doodle-card doodle-card-alt p-6 h-full transform-gpu"
               whileHover={{ y: -4 }}
               transition={{ type: 'spring', stiffness: 300, damping: 20 }}
             >
+              <Doodles variant={1} />
               <div className="flex items-start justify-between mb-4">
-                <h3 className="text-xl sm:text-2xl font-semibold font-[family-name:var(--font-caveat)]">
+                <h3 className="text-lg sm:text-xl font-semibold tracking-tight">
                   Especialización
                 </h3>
                 <span className="text-xs font-mono text-primary/40 font-bold select-none mt-1">
@@ -239,7 +212,7 @@ export function About() {
         {/* ── Hextech modules ── */}
         <div className="mt-12">
           <motion.h3
-            className="text-xl sm:text-2xl font-semibold mb-6 font-[family-name:var(--font-caveat)]"
+            className="text-lg sm:text-xl font-semibold tracking-tight mb-6"
             initial={reduce ? false : { opacity: 0, x: -20 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={VP}
@@ -255,7 +228,7 @@ export function About() {
             whileInView="visible"
             viewport={VP}
           >
-            {HEXTECH_MODULES.map((mod) => (
+            {HEXTECH_MODULES.map((mod, i) => (
               /* Outer: entry animation via stagger variants */
               <motion.div
                 key={mod.title}
@@ -264,13 +237,14 @@ export function About() {
               >
                 {/* Inner: hover interactions */}
                 <motion.div
-                  className="sketch-border hextech-glow bg-card p-5 h-full"
+                  className="doodle-card p-5 h-full"
                   initial="rest"
                   whileHover="hover"
                   whileTap={{ scale: 0.98 }}
                   animate={{ scale: 1, y: 0 }}
                   transition={{ type: 'spring', stiffness: 300, damping: 20 }}
                 >
+                  <Doodles variant={i + 2} />
                   {/* Hexagon icon — rotates on hover via variant propagation */}
                   <motion.div
                     className="mb-3 text-secondary/40"

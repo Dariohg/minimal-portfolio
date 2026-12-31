@@ -34,34 +34,34 @@ export const metadata: Metadata = {
     metadataBase: new URL(BASE_URL),
 
     title: {
-        default: 'Dario Hernandez — Desarrollador Front-End',
-        template: '%s | Dario Hernandez',
+        default: 'Darío Hernández — Desarrollador Front-End',
+        template: '%s | Darío Hernández',
     },
     description: 'Desarrollador Front-End especializado en React, Next.js y TypeScript. Construyo interfaces modernas, responsivas y con animaciones de alto impacto.',
     keywords: ['Desarrollador Front-End', 'React', 'Next.js', 'TypeScript', 'Framer Motion', 'México', 'Chiapas', 'UI/UX', 'Portafolio'],
-    authors: [{ name: 'Dario Hernandez', url: BASE_URL }],
-    creator: 'Dario Hernandez',
+    authors: [{ name: 'Darío Hernández', url: BASE_URL }],
+    creator: 'Darío Hernández',
 
     openGraph: {
         type: 'website',
         locale: 'es_MX',
         url: BASE_URL,
-        siteName: 'Dario Hernandez — Portafolio',
-        title: 'Dario Hernandez — Desarrollador Front-End',
+        siteName: 'Darío Hernández — Portafolio',
+        title: 'Darío Hernández — Desarrollador Front-End',
         description: 'Desarrollador Front-End especializado en React, Next.js y TypeScript. Interfaces modernas con animaciones de alto impacto.',
         images: [
             {
                 url: '/opengraph-image',
                 width: 1200,
                 height: 630,
-                alt: 'Dario Hernandez — Desarrollador Front-End',
+                alt: 'Darío Hernández — Desarrollador Front-End',
             },
         ],
     },
 
     twitter: {
         card: 'summary_large_image',
-        title: 'Dario Hernandez — Desarrollador Front-End',
+        title: 'Darío Hernández — Desarrollador Front-End',
         description: 'Desarrollador Front-End especializado en React, Next.js y TypeScript.',
         images: ['/opengraph-image'],
     },
@@ -96,7 +96,8 @@ export const metadata: Metadata = {
 const schemaOrg = {
     '@context': 'https://schema.org',
     '@type': 'Person',
-    name: 'Dario Hernandez',
+    name: 'Rubén Darío Hernández',
+    alternateName: 'Darío Hernández',
     url: BASE_URL,
     jobTitle: 'Desarrollador Front-End',
     description: 'Desarrollador Front-End especializado en React, Next.js y TypeScript.',
@@ -138,6 +139,11 @@ export default function RootLayout({
             <filter id="brushstroke-filter" x="-10%" y="-10%" width="120%" height="120%">
               <feTurbulence type="turbulence" baseFrequency="0.02 0.08" numOctaves="3" seed="5" result="noise" />
               <feDisplacementMap in="SourceGraphic" in2="noise" scale="5" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+            {/* Trazo de lápiz: hace temblar los bordes de .sketch-card */}
+            <filter id="pencil-filter" x="-5%" y="-5%" width="110%" height="110%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="noise" />
+              <feDisplacementMap in="SourceGraphic" in2="noise" scale="3" xChannelSelector="R" yChannelSelector="G" />
             </filter>
             <filter id="film-grain" x="0%" y="0%" width="100%" height="100%">
               <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" stitchTiles="stitch" result="noise" />
