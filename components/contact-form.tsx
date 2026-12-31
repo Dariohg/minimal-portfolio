@@ -168,7 +168,7 @@ export function ContactForm({ onSuccess }: { onSuccess?: () => void }) {
         {/* Submit */}
         <motion.div
           whileHover={!isSubmitting && !isSuccess ? {
-            boxShadow: '0 0 20px oklch(0.72 0.28 320 / 0.4), 0 0 40px oklch(0.72 0.28 320 / 0.2)',
+            boxShadow: '0 0 20px color-mix(in oklch, var(--primary) 40%, transparent), 0 0 40px color-mix(in oklch, var(--primary) 20%, transparent)',
           } : {}}
           transition={{ duration: 0.2 }}
         >
@@ -177,9 +177,9 @@ export function ContactForm({ onSuccess }: { onSuccess?: () => void }) {
             className="w-full sketch-border-heavy bg-primary text-primary-foreground font-semibold"
             disabled={isSubmitting || isSuccess}
             style={isSuccess ? {
-              color:      'oklch(0.65 0.25 195)',
+              color:      'var(--secondary)',
               background: 'transparent',
-              borderColor: 'oklch(0.65 0.25 195 / 0.5)',
+              borderColor: 'color-mix(in oklch, var(--secondary) 50%, transparent)',
             } : undefined}
           >
             {isSuccess ? (

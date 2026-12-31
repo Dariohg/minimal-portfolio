@@ -10,39 +10,41 @@
    ============================================================ */
 
 :root {
-  /* Piltover — light mode (warm cream, deep inks) */
-  --background: oklch(0.97 0.008 80);
-  --foreground: oklch(0.15 0.02 280);
+  /* Piltover — modo claro con la paleta de la pintura clara del hero:
+     papel crema, lila y menta; las tintas son esos mismos tonos intensificados */
+  --background: oklch(0.932 0.024 83);
+  --foreground: oklch(0.2 0.025 320);
 
-  --card: oklch(0.995 0.004 80);
-  --card-foreground: oklch(0.15 0.02 280);
+  --card: oklch(0.968 0.016 85);
+  --card-foreground: oklch(0.2 0.025 320);
 
-  --popover: oklch(0.995 0.004 80);
-  --popover-foreground: oklch(0.15 0.02 280);
+  --popover: oklch(0.968 0.016 85);
+  --popover-foreground: oklch(0.2 0.025 320);
 
-  /* Primary: magenta profundo — tinta, no neón */
-  --primary: oklch(0.48 0.22 320);
-  --primary-foreground: oklch(0.98 0.005 320);
+  /* Primary: tinta lila-magenta (el lila de la pintura, intenso) */
+  --primary: oklch(0.47 0.17 330);
+  --primary-foreground: oklch(0.98 0.008 330);
 
-  /* Secondary: teal oscuro */
-  --secondary: oklch(0.42 0.18 195);
-  --secondary-foreground: oklch(0.98 0.005 195);
+  /* Secondary: tinta teal (la menta de la pintura, intensa) */
+  --secondary: oklch(0.46 0.085 188);
+  --secondary-foreground: oklch(0.98 0.008 188);
 
-  /* Muted: gris cálido sutil */
-  --muted: oklch(0.93 0.008 80);
-  --muted-foreground: oklch(0.45 0.02 280);
+  /* Muted: lavado lila muy suave */
+  --muted: oklch(0.905 0.018 330);
+  --muted-foreground: oklch(0.42 0.025 320);
 
-  /* Accent: púrpura profundo */
-  --accent: oklch(0.40 0.16 285);
+  /* Accent: lavanda */
+  --accent: oklch(0.45 0.11 300);
   --accent-foreground: oklch(0.98 0.005 285);
 
   --destructive: oklch(0.55 0.22 25);
   --destructive-foreground: oklch(0.98 0.005 25);
 
-  /* Borders: cálidos, muy sutiles */
-  --border: oklch(0.88 0.01 80);
-  --input: oklch(0.88 0.01 80);
-  --ring: oklch(0.48 0.22 320);
+  /* Borders: trazo de lápiz, visibles sin ser duros */
+  --border: oklch(0.84 0.014 80);
+  --project-card-shadow: 0 18px 40px -18px oklch(0.3 0.05 280 / 0.28);
+  --input: oklch(0.84 0.014 80);
+  --ring: oklch(0.5 0.23 330);
   --radius: 0.5rem;
 
   --sidebar: oklch(0.95 0.006 80);
@@ -85,6 +87,7 @@
   --destructive: oklch(0.65 0.25 25);
   --destructive-foreground: oklch(0.92 0.02 80);
   --border: oklch(0.25 0.06 280);
+  --project-card-shadow: 0 24px 56px oklch(0 0 0 / 0.35);
   --input: oklch(0.14 0.03 275);
   --ring: oklch(0.72 0.28 320);
 
@@ -394,6 +397,17 @@
   .doodles .ink.d4 { transition-delay: 0.36s; }
   .doodle-card:hover .doodles .ink { stroke-dashoffset: 0; }
 
+  /* Modo claro: hoja de papel sobre la mesa y la barra como trazo de marcador */
+  html:not(.dark) .doodle-card {
+    box-shadow: 0 1px 0 oklch(0.3 0.03 280 / 0.05), 0 10px 24px -14px oklch(0.3 0.05 280 / 0.22);
+  }
+  html:not(.dark) .doodle-card::after {
+    height: 3px;
+    bottom: -1.5px;
+    box-shadow: none;
+  }
+  html:not(.dark) .doodles .ghost { stroke: color-mix(in oklch, var(--foreground) 30%, transparent); }
+
   /* ============================================================
      EXISTING ANIMATIONS — preserved
      ============================================================ */
@@ -584,8 +598,8 @@
     text-shadow: 0 0 10px oklch(0.72 0.28 320 / 0.5), 0 0 20px oklch(0.72 0.28 320 / 0.2);
   }
   html:not(.dark) .logo-text {
-    color: oklch(0.48 0.22 320);
-    text-shadow: none;
+    color: var(--primary);
+    text-shadow: 0.06em 0.05em 0 color-mix(in oklch, var(--secondary) 35%, transparent);
   }
 
   /* Subtitle glow (hero h2) */
@@ -596,14 +610,14 @@
     text-shadow: none;
   }
 
-  /* Neon → deep ink */
+  /* Neón → tinta con desfase de impresión risográfica (la otra tinta corrida) */
   html:not(.dark) .neon-magenta {
-    color: oklch(0.48 0.22 320);
-    text-shadow: none;
+    color: var(--primary);
+    text-shadow: 0.06em 0.05em 0 color-mix(in oklch, var(--secondary) 38%, transparent);
   }
   html:not(.dark) .neon-cyan {
-    color: oklch(0.38 0.18 195);
-    text-shadow: none;
+    color: var(--secondary);
+    text-shadow: 0.05em 0.04em 0 color-mix(in oklch, var(--primary) 26%, transparent);
   }
 
   /* Hextech glow → refined shadow */
@@ -623,9 +637,9 @@
   /* graffiti-bg → textura sutil sobre blanco */
   html:not(.dark) .graffiti-bg {
     background-image:
-      radial-gradient(ellipse at 20% 50%, oklch(0.48 0.22 320 / 0.04) 0%, transparent 60%),
-      radial-gradient(ellipse at 80% 20%, oklch(0.42 0.18 195 / 0.04) 0%, transparent 60%),
-      radial-gradient(ellipse at 60% 80%, oklch(0.40 0.16 285 / 0.03) 0%, transparent 50%);
+      radial-gradient(ellipse at 15% 40%, oklch(0.8 0.045 330 / 0.35) 0%, transparent 55%),
+      radial-gradient(ellipse at 85% 25%, oklch(0.88 0.045 186 / 0.4) 0%, transparent 55%),
+      radial-gradient(ellipse at 60% 85%, oklch(0.82 0.04 300 / 0.25) 0%, transparent 50%);
   }
 
   /* graffiti-line → más visible en modo claro */
@@ -736,23 +750,9 @@ html:not(.dark) .film-grain {
 }
 
 /* ============================================================
-   HERO — el retrato es oscuro en ambos temas: conserva el neón
+   HERO en modo claro — la pintura tiene fondo crema (hero-base-light):
+   sin capa oscura y con el texto en tinta, como el resto del modo claro
    ============================================================ */
-html:not(.dark) .hero-neon .neon-magenta {
-  color: oklch(0.72 0.28 320);
-  text-shadow:
-    0 0 7px oklch(0.72 0.28 320 / 0.8),
-    0 0 15px oklch(0.72 0.28 320 / 0.5);
-}
-html:not(.dark) .hero-neon .neon-cyan {
-  color: oklch(0.65 0.25 195);
-  text-shadow:
-    0 0 7px oklch(0.65 0.25 195 / 0.8),
-    0 0 15px oklch(0.65 0.25 195 / 0.5);
-}
-html:not(.dark) .hero-neon .subtitle-glow {
-  text-shadow: 0 0 20px oklch(0.65 0.25 195 / 0.4);
-}
-html:not(.dark) .hero-neon .text-primary {
-  color: oklch(0.72 0.28 320);
-}
+html:not(.dark) .hero-neon .hero-overlay { display: none; }
+html:not(.dark) .hero-neon .hero-ink { color: var(--foreground); opacity: 0.8; }
+html:not(.dark) .hero-neon .subtitle-glow { text-shadow: none; }

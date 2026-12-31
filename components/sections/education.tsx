@@ -35,7 +35,7 @@ export function Education() {
   return (
     <section
       id="educacion"
-      className="container mx-auto px-4 sm:px-6 pt-16 md:pt-24 pb-10 md:pb-14 bg-muted/30 graffiti-bg relative"
+      className="container mx-auto px-4 sm:px-6 pt-16 md:pt-24 pb-10 md:pb-14 relative"
     >
       {/* Corner decoration */}
       <div className="absolute top-10 right-8 pointer-events-none" aria-hidden>
