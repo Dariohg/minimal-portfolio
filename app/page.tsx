@@ -1,4 +1,3 @@
-import { Header } from "@/components/header"
 import { Hero } from "@/components/hero"
 import { HeroCTA } from "@/components/hero-cta"
 import { About } from "@/components/about"
@@ -16,7 +15,6 @@ export default function Home() {
     return (
         <div className="min-h-screen relative">
             <AnimatedBackground />
-            <Header />
             <main className="relative z-10">
                 <Hero />
                 <HeroCTA />
