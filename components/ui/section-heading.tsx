@@ -8,13 +8,15 @@ const EASE = [0.16, 1, 0.3, 1] as const
 const VP   = { once: true, margin: '-20px' as const }
 
 interface SectionHeadingProps {
-  /** Número de la sección en el recorrido de la página: "01", "02"… */
-  index: string
+  /** Número de la sección en el recorrido de la página: "01", "02"… (opcional) */
+  index?: string
   /** Nombre corto de la sección, va en la etiqueta superior */
   label: string
   title: ReactNode
   description?: ReactNode
   align?: 'left' | 'center'
+  /** h1 en páginas propias (/proyectos, detalle); h2 dentro de la página principal */
+  as?: 'h1' | 'h2'
   className?: string
 }
 
@@ -26,6 +28,7 @@ export function SectionHeading({
   title,
   description,
   align = 'left',
+  as: Heading = 'h2',
   className = '',
 }: SectionHeadingProps) {
   const reduce   = useSafeReducedMotion()
@@ -41,14 +44,18 @@ export function SectionHeading({
     >
       <p className="mb-3 font-mono text-xs uppercase tracking-[0.2em] text-secondary">
         <span aria-hidden>{'// '}</span>
-        {index}
-        <span className="mx-2 text-secondary/50" aria-hidden>·</span>
+        {index && (
+          <>
+            {index}
+            <span className="mx-2 text-secondary/50" aria-hidden>·</span>
+          </>
+        )}
         {label}
       </p>
 
-      <h2 className="text-balance text-4xl font-bold leading-[1.05] font-[family-name:var(--font-caveat)] neon-magenta sm:text-5xl md:text-6xl">
+      <Heading className="text-balance text-4xl font-bold leading-[1.05] font-[family-name:var(--font-caveat)] neon-magenta sm:text-5xl md:text-6xl">
         {title}
-      </h2>
+      </Heading>
 
       <motion.div
         className={`graffiti-line mt-4 max-w-[240px] ${centered ? 'mx-auto' : ''}`}

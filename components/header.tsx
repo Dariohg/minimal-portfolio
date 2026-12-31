@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react"
 import Link from "next/link"
+import { usePathname, useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Moon, Sun } from "lucide-react"
 import { Magnetic } from "@/components/ui/magnetic"
@@ -14,6 +15,11 @@ export function Header() {
   const [isScrolled, setIsScrolled] = useState(false)
   const [activeSection, setActiveSection] = useState('')
   const { triggerTransition } = useThemeTransition()
+  const pathname = usePathname()
+  const router   = useRouter()
+  const isHome   = pathname === '/'
+  // Fuera de la página principal, los enlaces llevan a "/#seccion"
+  const toSection = (hash: string) => (isHome ? hash : `/${hash}`)
 
   const navLinks = [
     { href: "#inicio",      label: "Inicio" },
@@ -45,6 +51,11 @@ export function Header() {
   }, [])
 
   useEffect(() => {
+    // En /proyectos y en el detalle de un proyecto, la sección activa es Proyectos
+    if (!isHome) {
+      setActiveSection(pathname.startsWith('/proyectos') ? 'proyectos' : '')
+      return
+    }
     const sections = navLinks.map(l => l.href.replace('#', ''))
     const observers = sections.map(id => {
       const el = document.getElementById(id)
@@ -57,7 +68,8 @@ export function Header() {
       return obs
     })
     return () => observers.forEach(o => o?.disconnect())
-  }, [])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isHome, pathname])
 
   const toggleTheme = () => {
     const next = !isDark
@@ -70,8 +82,9 @@ export function Header() {
 
   const handleBubbleItemClick = (item: BubbleMenuItem) => {
     const id = item.href.replace('#', '')
-    const el = document.getElementById(id)
+    const el = isHome ? document.getElementById(id) : null
     if (el) el.scrollIntoView({ behavior: 'smooth' })
+    else router.push(`/${item.href}`)
   }
 
   return (
@@ -103,7 +116,7 @@ export function Header() {
             <div className="flex items-center justify-between">
               {/* Logo */}
               <Link
-                href="#inicio"
+                href={isHome ? '#inicio' : '/'}
                 className="text-xl sm:text-2xl font-bold tracking-tight font-[family-name:var(--font-caveat)] hover:scale-110 transition-all duration-300 logo-text"
               >
                 {"<Dariohg/>"}
@@ -117,7 +130,7 @@ export function Header() {
                   return (
                     <Magnetic key={link.href}>
                       <Link
-                        href={link.href}
+                        href={toSection(link.href)}
                         className={`text-sm transition-all duration-300 relative group hover:scale-110 ${
                           isActive
                             ? 'text-secondary'

@@ -35,7 +35,7 @@ function PhoneFan({ project }: { project: Project }) {
   )
 }
 
-function ProjectSplitCard({ project, index }: { project: Project; index: number }) {
+export function ProjectSplitCard({ project, index }: { project: Project; index: number }) {
   const accentColors = [
     {
       text: "oklch(0.65 0.25 195)",
