@@ -10,9 +10,9 @@ const P_CYAN    = { r: 10,  g: 32,  b: 45  } // oklch(0.12 0.06 195)
 const P_PURPLE  = { r: 22,  g: 10,  b: 38  } // oklch(0.10 0.05 285)
 
 // Light (Piltover): watercolor washes on cream paper
-const P_MAGENTA_L = { r: 210, g: 175, b: 200 } // pale rose
-const P_CYAN_L    = { r: 170, g: 205, b: 220 } // hazy sky
-const P_PURPLE_L  = { r: 190, g: 180, b: 222 } // pale lavender
+const P_MAGENTA_L = { r: 207, g: 180, b: 204 } // lila de la pintura clara
+const P_CYAN_L    = { r: 183, g: 226, b: 220 } // menta de la pintura clara
+const P_PURPLE_L  = { r: 200, g: 191, b: 219 } // lavanda
 
 // Map dark → light color per blob
 const LIGHT_COLORS = new Map([
@@ -139,9 +139,9 @@ function useOilCanvas(ref: React.RefObject<HTMLCanvasElement | null>, reduced: b
     const onResize = () => initCanvas(canvas, ctx)
     window.addEventListener('resize', onResize)
 
-    // In light mode, blobs are pale watercolor washes at low opacity
+    // En modo claro, apenas un lavado de acuarela: el papel debe verse limpio
     const blobColor  = (b: OilBlob) => isDark ? b.color : (LIGHT_COLORS.get(b.color) ?? b.color)
-    const blobAlpha  = (b: OilBlob) => isDark ? b.alpha : b.alpha * 0.30
+    const blobAlpha  = (b: OilBlob) => isDark ? b.alpha : b.alpha * 0.35
 
     if (reduced) {
       ctx.filter = `blur(${BLOB_BLUR}px)`

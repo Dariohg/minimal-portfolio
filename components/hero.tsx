@@ -39,7 +39,6 @@ export function Hero() {
   const ready = useLoaderDone()
   const play = ready ? 'visible' : 'hidden'
   const revealProfile: 'subtle' | 'balanced' | 'dramatic' = 'balanced'
-  const headerOffset = '80px'
 
   const d = (delay: number) => (reduce ? 0 : delay)
   const dur = (duration: number) => (reduce ? 0 : duration)
@@ -91,15 +90,15 @@ export function Hero() {
   return (
     <section
       id="inicio"
-      className="hero-neon relative w-full overflow-hidden select-none"
-      style={{ height: `calc(100svh - ${headerOffset})`, marginTop: headerOffset }}
+      // Empieza justo bajo el header: 80px en móvil (burbujas) y 69px en escritorio (header fijo)
+      className="hero-neon relative mt-20 h-[calc(100svh-80px)] w-full overflow-hidden select-none lg:mt-[69px] lg:h-[calc(100svh-69px)]"
     >
       <div className="absolute inset-0 z-0">
           <HeroReveal fullscreen profile={revealProfile} />
       </div>
 
       <div
-        className="absolute inset-0 pointer-events-none z-10"
+        className="hero-overlay absolute inset-0 pointer-events-none z-10"
         style={{
           background:
             'linear-gradient(135deg, oklch(0.06 0.01 280 / 0.72) 0%, oklch(0.06 0.01 280 / 0.35) 50%, oklch(0.06 0.01 280 / 0.55) 100%)',
@@ -115,7 +114,7 @@ export function Hero() {
             style={{ paddingTop: '2rem' }}
           >
             <motion.p
-              className="text-lg sm:text-xl md:text-2xl font-medium text-white/70 mb-3 font-[family-name:var(--font-caveat)] flex items-center gap-2"
+              className="text-lg sm:text-xl md:text-2xl font-medium text-white/70 hero-ink mb-3 font-[family-name:var(--font-caveat)] flex items-center gap-2"
               variants={greetingVariants}
               initial="hidden"
               animate={play}
@@ -185,7 +184,7 @@ export function Hero() {
                 className="font-[family-name:var(--font-space-grotesk)] font-bold tracking-tight leading-none subtitle-glow"
                 style={{ textShadow: '0 2px 24px oklch(0.65 0.25 195 / 0.6)' }}
               >
-                <span className="block text-2xl sm:text-3xl md:text-4xl text-white/80">Desarrollador</span>
+                <span className="hero-ink block text-2xl sm:text-3xl md:text-4xl text-white/80">Desarrollador</span>
                 <span className="block text-3xl sm:text-4xl md:text-5xl neon-cyan">Front-End</span>
               </h2>
             </motion.div>

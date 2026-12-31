@@ -36,18 +36,15 @@ function PhoneFan({ project }: { project: Project }) {
 }
 
 export function ProjectSplitCard({ project, index }: { project: Project; index: number }) {
-  const accentColors = [
-    {
-      text: "oklch(0.65 0.25 195)",
-      border: "oklch(0.65 0.25 195 / 0.55)",
-      glow: "oklch(0.65 0.25 195 / 0.16)",
-    },
-    {
-      text: "oklch(0.72 0.28 320)",
-      border: "oklch(0.72 0.28 320 / 0.55)",
-      glow: "oklch(0.72 0.28 320 / 0.16)",
-    },
-  ]
+  // Colores del tema: en oscuro son neón, en claro tinta (ver globals.css)
+  const accent = (c: string) => ({
+    text: `var(${c})`,
+    border: `color-mix(in oklch, var(${c}) 55%, transparent)`,
+    soft: `color-mix(in oklch, var(${c}) 22%, transparent)`,
+    glow: `color-mix(in oklch, var(${c}) 16%, transparent)`,
+    on: `var(${c}-foreground)`,
+  })
+  const accentColors = [accent("--secondary"), accent("--primary")]
   const a = accentColors[index % accentColors.length]
   const reverse = index % 2 !== 0
   // Sin capturas, la tarjeta va a una sola columna (sin panel lateral repetido)
@@ -73,7 +70,7 @@ export function ProjectSplitCard({ project, index }: { project: Project; index: 
         <div
           className={`grid gap-0 ${hasScreens ? "md:grid-cols-2" : ""} ${hasScreens && reverse ? "md:[&>*:first-child]:order-2 md:[&>*:last-child]:order-1" : ""}`}
           style={{
-            boxShadow: `0 24px 56px oklch(0 0 0 / 0.35), inset 0 0 0 1px ${a.border.replace("0.55)", "0.2)")}`,
+            boxShadow: `var(--project-card-shadow), inset 0 0 0 1px ${a.soft}`,
           }}
         >
           <div className="relative flex flex-col justify-between gap-6 p-7 md:p-10 lg:p-12">
@@ -127,7 +124,7 @@ export function ProjectSplitCard({ project, index }: { project: Project; index: 
                 <span
                   key={`${project.id}-${tech}`}
                   className="rounded-[3px] border px-3 py-1 text-xs uppercase tracking-wide text-muted-foreground"
-                  style={{ borderColor: a.border.replace("0.55)", "0.24)") }}
+                  style={{ borderColor: a.soft }}
                 >
                   {tech}
                 </span>
@@ -140,7 +137,7 @@ export function ProjectSplitCard({ project, index }: { project: Project; index: 
                   className="h-11 rounded-md px-6 font-semibold"
                   style={{
                     background: a.text,
-                    color: "oklch(0.08 0.02 280)",
+                    color: a.on,
                     boxShadow: `0 0 0 1px ${a.border}, 0 0 24px ${a.glow}`,
                     transition: "transform 160ms var(--ease-zaun)",
                   }}
@@ -185,8 +182,8 @@ export function ProjectSplitCard({ project, index }: { project: Project; index: 
                 clipPath: reverse
                   ? "polygon(0 0, 100% 0, 92% 100%, 0 100%)"
                   : "polygon(8% 0, 100% 0, 100% 100%, 0 100%)",
-                borderLeft: reverse ? "none" : `1px dashed ${a.border.replace("0.55)", "0.2)")}`,
-                borderRight: reverse ? `1px dashed ${a.border.replace("0.55)", "0.2)")}` : "none",
+                borderLeft: reverse ? "none" : `1px dashed ${a.soft}`,
+                borderRight: reverse ? `1px dashed ${a.soft}` : "none",
               }}
             >
               <div

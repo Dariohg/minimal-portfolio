@@ -13,9 +13,9 @@ const EASE = [0.16, 1, 0.3, 1] as const
 const VP   = { once: true, margin: '-20px' as const }
 
 const LEVEL_CONFIG = {
-  expert:       { color: 'oklch(0.72 0.28 320)', label: 'EXPERTO',    blocks: 5 },
-  advanced:     { color: 'oklch(0.65 0.25 195)', label: 'AVANZADO',   blocks: 4 },
-  intermediate: { color: 'oklch(0.58 0.22 285)', label: 'INTERMEDIO', blocks: 3 },
+  expert:       { color: 'var(--primary)', label: 'EXPERTO',    blocks: 5 },
+  advanced:     { color: 'var(--secondary)', label: 'AVANZADO',   blocks: 4 },
+  intermediate: { color: 'var(--accent)', label: 'INTERMEDIO', blocks: 3 },
   beginner:     { color: 'oklch(0.40 0.04 280)', label: 'APRENDIZ',   blocks: 2 },
 } as const
 
@@ -197,7 +197,7 @@ export function Skills() {
     <section
       ref={sectionRef}
       id="habilidades"
-      className="container mx-auto px-4 sm:px-6 py-16 md:py-24 bg-muted/30 overflow-hidden relative"
+      className="container mx-auto px-4 sm:px-6 py-16 md:py-24 overflow-hidden relative"
     >
 
       {/* ── Scan line — one-time vertical sweep ── */}
