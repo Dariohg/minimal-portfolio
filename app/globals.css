@@ -397,6 +397,43 @@
   .doodles .ink.d4 { transition-delay: 0.36s; }
   .doodle-card:hover .doodles .ink { stroke-dashoffset: 0; }
 
+  /* Easter egg: los garabatos se pueden agarrar (mantener presionado para despegarlos) */
+  .doodles .doodle-grab {
+    fill: transparent;
+    pointer-events: auto;
+    -webkit-touch-callout: none;
+  }
+  .doodles .is-holding g {
+    animation: doodle-wiggle 0.12s linear infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .doodles .is-holding .ink { stroke-dashoffset: 0; }
+  @keyframes doodle-wiggle {
+    0%, 100% { translate: 0 0; }
+    25% { translate: -0.6px 0.4px; }
+    75% { translate: 0.6px -0.4px; }
+  }
+
+  /* Easter egg: sudo rm -rf / */
+  html.site-glitch body {
+    animation: site-glitch 0.65s steps(2, end) 1;
+  }
+  @keyframes site-glitch {
+    0%   { transform: translate(0, 0); filter: none; }
+    15%  { transform: translate(-6px, 2px) skewX(-2deg); filter: hue-rotate(80deg) saturate(2); }
+    30%  { transform: translate(5px, -3px); filter: invert(0.15) hue-rotate(-60deg); }
+    45%  { transform: translate(-3px, 4px) skewX(3deg); filter: contrast(1.6); }
+    60%  { transform: translate(4px, 0); filter: hue-rotate(160deg) saturate(3); }
+    80%  { transform: translate(-2px, -2px); filter: brightness(1.4); }
+    100% { transform: translate(0, 0); filter: none; }
+  }
+
+  /* Easter egg: se fue la luz (parpadeo al apagarse) */
+  @keyframes lights-out {
+    0% { opacity: 0; } 12% { opacity: 1; } 20% { opacity: 0.2; } 32% { opacity: 1; } 40% { opacity: 0.5; } 55%, 100% { opacity: 1; }
+  }
+
   /* Modo claro: hoja de papel sobre la mesa y la barra como trazo de marcador */
   html:not(.dark) .doodle-card {
     box-shadow: 0 1px 0 oklch(0.3 0.03 280 / 0.05), 0 10px 24px -14px oklch(0.3 0.05 280 / 0.22);

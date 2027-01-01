@@ -7,6 +7,7 @@ import { skillCategories } from '@/data/skills'
 import { projects } from '@/data/projects'
 import { experiences } from '@/data/experience'
 import { useLenis } from '@/components/smooth-scroll'
+import { TerminalSnake } from '@/components/easter/terminal-snake'
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
 type LineKind = 'input' | 'output' | 'error' | 'success' | 'muted'
@@ -37,6 +38,7 @@ const COMMANDS: { name: string; args?: string; desc: string }[] = [
   { name: 'contacto',    desc: 'ir al formulario de contacto' },
   { name: 'ir',          args: '<sección>', desc: 'navega a una sección' },
   { name: 'tema',        desc: 'cambia entre claro y oscuro' },
+  { name: 'snake',       desc: 'juega mientras lees mi stack' },
   { name: 'clear',       desc: 'limpia la terminal' },
 ]
 
@@ -52,6 +54,7 @@ const ALIASES: Record<string, string> = {
   cd: 'ir', goto: 'ir',
   theme: 'tema',
   limpiar: 'clear', cls: 'clear',
+  play: 'snake', jugar: 'snake', juego: 'snake',
 }
 
 const QUICK_COMMANDS = ['help', 'skills', 'proyectos', 'cv']
@@ -84,6 +87,7 @@ export function InteractiveTerminal() {
   const [value, setValue]     = useState('')
   const [history, setHistory] = useState<string[]>([])
   const [historyIdx, setHistoryIdx] = useState<number | null>(null)
+  const [playing, setPlaying] = useState(false)
   const inputRef  = useRef<HTMLInputElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
 
@@ -231,8 +235,28 @@ export function InteractiveTerminal() {
         setLines([])
         break
 
+      case 'snake':
+        print(['success', 'Cargando SNAKE.exe... come todas las tecnologías que puedas.'])
+        inputRef.current?.blur()
+        setPlaying(true)
+        break
+
+      case 'rm':
+        print(
+          ['error', 'rm: permiso denegado.'],
+          ['muted', '¿Olvidaste algo al inicio del comando?'],
+        )
+        break
+
       case 'sudo':
-        if (arg.startsWith('contratar') || arg.startsWith('hire')) {
+        if (/^rm\s+-(rf|fr)\b/.test(arg)) {
+          print(
+            ['error', 'Eliminando / ...'],
+            ['error', 'rm: borrando header, proyectos, experiencia...'],
+          )
+          inputRef.current?.blur()
+          window.dispatchEvent(new Event('easter:crash'))
+        } else if (arg.startsWith('contratar') || arg.startsWith('hire')) {
           print(['success', 'Acceso concedido. Excelente decisión.'])
           scrollToSection('contacto')
         } else {
@@ -298,7 +322,7 @@ export function InteractiveTerminal() {
       className="doodle-card doodle-card-alt p-5 h-full font-mono text-xs flex flex-col cursor-text"
       onClick={() => {
         // No robar el foco si el usuario está seleccionando texto
-        if (!window.getSelection()?.toString()) inputRef.current?.focus({ preventScroll: true })
+        if (!playing && !window.getSelection()?.toString()) inputRef.current?.focus({ preventScroll: true })
       }}
     >
       <Doodles variant={1} />
@@ -314,9 +338,23 @@ export function InteractiveTerminal() {
 
       {/* El historial tiene altura fija: los comandos largos no estiran la fila del grid */}
       <div className="relative flex-1 min-h-[180px]">
+        {playing && (
+          <div className="absolute inset-0 overflow-hidden">
+            <TerminalSnake
+              onExit={(score, best) => {
+                setPlaying(false)
+                print(
+                  ['output', <>SNAKE.exe terminado · puntos <Accent>{score}</Accent> · récord <Accent>{best}</Accent></>],
+                  ['muted', score >= 10 ? '¿Así de rápido aprendes un stack nuevo? Hablemos: escribe "contacto".' : 'Escribe "snake" para otra partida.'],
+                )
+                inputRef.current?.focus({ preventScroll: true })
+              }}
+            />
+          </div>
+        )}
         <div
           ref={scrollRef}
-          className="absolute inset-0 overflow-y-auto pr-1 space-y-1 [scrollbar-width:thin]"
+          className={`absolute inset-0 overflow-y-auto pr-1 space-y-1 [scrollbar-width:thin] ${playing ? 'invisible' : ''}`}
           data-lenis-prevent
           role="log"
           aria-live="polite"
@@ -350,6 +388,7 @@ export function InteractiveTerminal() {
           autoCorrect="off"
           spellCheck={false}
           enterKeyHint="send"
+          disabled={playing}
         />
       </form>
 

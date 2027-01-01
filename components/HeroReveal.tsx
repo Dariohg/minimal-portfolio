@@ -1,5 +1,6 @@
 'use client'
 
+import { HERO_BASE_IMAGE, HERO_REVEAL_IMAGE } from '@/lib/hero-images'
 import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 
@@ -168,8 +169,6 @@ class BlobMask {
 // Painted texture holds up at 1.5x; 2x costs ~78% more fill for no visible gain
 const MAX_PIXEL_RATIO = 1.5
 
-// Misma composición en ambas: la figura coincide con hero-reveal.jpeg para el efecto
-const BASE_IMAGE = { dark: '/images/hero-base.jpeg', light: '/images/hero-base-light.jpeg' }
 
 export function HeroReveal({ fullscreen = false, profile = 'dramatic' }: HeroRevealProps) {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -252,12 +251,12 @@ export function HeroReveal({ fullscreen = false, profile = 'dramatic' }: HeroRev
     // Pintura base según el tema: morada en oscuro, crema en claro (misma composición)
     const isDarkTheme = () => document.documentElement.classList.contains('dark')
     const refit = () => fitPlanes(Math.max(1, container.clientWidth), Math.max(1, container.clientHeight))
-    const baseTextureDark = textureLoader.load(BASE_IMAGE.dark, refit)
-    const baseTextureLight = textureLoader.load(BASE_IMAGE.light, refit)
+    const baseTextureDark = textureLoader.load(HERO_BASE_IMAGE.dark, refit)
+    const baseTextureLight = textureLoader.load(HERO_BASE_IMAGE.light, refit)
     baseTextureDark.colorSpace = THREE.SRGBColorSpace
     baseTextureLight.colorSpace = THREE.SRGBColorSpace
     let baseTexture = isDarkTheme() ? baseTextureDark : baseTextureLight
-    const revealTexture = textureLoader.load('/images/hero-reveal.jpeg', () => {
+    const revealTexture = textureLoader.load(HERO_REVEAL_IMAGE, () => {
       fitPlanes(Math.max(1, container.clientWidth), Math.max(1, container.clientHeight))
     })
     revealTexture.colorSpace = THREE.SRGBColorSpace
@@ -493,8 +492,8 @@ export function HeroReveal({ fullscreen = false, profile = 'dramatic' }: HeroRev
       {webglFailed && (
         // eslint-disable-next-line @next/next/no-img-element
         <>
-          <img src={BASE_IMAGE.dark} alt="" className="hidden h-full w-full object-cover dark:block" />
-          <img src={BASE_IMAGE.light} alt="" className="h-full w-full object-cover dark:hidden" />
+          <img src={HERO_BASE_IMAGE.dark} alt="" className="hidden h-full w-full object-cover dark:block" />
+          <img src={HERO_BASE_IMAGE.light} alt="" className="h-full w-full object-cover dark:hidden" />
         </>
       )}
     </div>

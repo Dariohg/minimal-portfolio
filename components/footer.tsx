@@ -70,7 +70,11 @@ export function Footer() {
         </div>
 
         <div className="mx-auto mt-8 flex max-w-6xl flex-col items-center justify-between gap-3 border-t border-border/60 pt-6 text-xs text-muted-foreground sm:flex-row">
-          <p>© {new Date().getFullYear()} Darío Hernández. Hecho con Next.js y Tailwind CSS.</p>
+          <p>
+            © {new Date().getFullYear()} Darío Hernández
+            <span className="mx-2 text-border" aria-hidden>·</span>
+            <span className="font-mono">este sitio esconde algunas sorpresas</span>
+          </p>
           <a href="#inicio" className={`${linkClass} inline-flex items-center gap-1`}>
             Volver arriba <ArrowUp className="h-3.5 w-3.5" />
           </a>

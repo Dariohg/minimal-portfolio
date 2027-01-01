@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
@@ -71,7 +71,16 @@ export function Header() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isHome, pathname])
 
+  // Easter egg: muchos cambios de tema seguidos "funden" la luz
+  const themeClicks = useRef<number[]>([])
+
   const toggleTheme = () => {
+    const now = Date.now()
+    themeClicks.current = [...themeClicks.current.filter((t) => now - t < 2500), now]
+    if (themeClicks.current.length >= 6) {
+      themeClicks.current = []
+      window.dispatchEvent(new Event('easter:lights-out'))
+    }
     const next = !isDark
     triggerTransition(next, () => {
       document.documentElement.classList.toggle("dark")
