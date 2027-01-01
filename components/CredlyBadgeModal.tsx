@@ -64,6 +64,8 @@ export function CredlyBadgeModal({ badgeId, degree, description }: CredlyBadgeMo
                         frameBorder="0"
                         allowFullScreen
                         title={`Credencial Credly: ${degree}`}
+                        // Fuera del orden de foco: si el iframe recibe el foco, Esc ya no cierra el diálogo
+                        tabIndex={-1}
                         className="z-10 relative"
                         onLoad={() => setIsLoading(false)}
                         style={{ opacity: isLoading ? 0 : 1, transition: 'opacity 0.3s ease' }}

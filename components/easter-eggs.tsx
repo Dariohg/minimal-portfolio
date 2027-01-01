@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useLenis } from '@/components/smooth-scroll'
+import { SiteCrash } from '@/components/easter/site-crash'
+import { LightsOut } from '@/components/easter/lights-out'
 
 // ─── Constants ─────────────────────────────────────────────────────────────────
 const SECRET_WORDS = ['contratar', 'hire']
@@ -37,7 +39,7 @@ function printConsoleGreeting() {
     '  ⌥  github.com/Dariohg\n',
     muted,
   )
-  console.log('%cPista: la terminal de "Habilidades" acepta comandos. Prueba sudo contratar.', cyan)
+  console.log('%cPista: la terminal de "Habilidades" acepta comandos. Prueba snake… o algo más peligroso con sudo.', cyan)
 }
 
 // ─── Confetti ──────────────────────────────────────────────────────────────────
@@ -126,45 +128,49 @@ export function EasterEggs() {
   }
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-6 z-[99996] flex justify-center px-4">
-      <AnimatePresence>
-        {showPopup && (
-          <motion.div
-            role="status"
-            initial={{ opacity: 0, y: 24, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 16, scale: 0.98 }}
-            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            className="pointer-events-auto w-full max-w-[380px]"
-          >
-            <div className="sketch-border-heavy hextech-glow bg-card p-5 font-mono text-xs shadow-2xl">
-              <p className="text-[oklch(0.70_0.20_145)] tracking-wider">{'>'} ACCESO CONCEDIDO</p>
-              <p className="mt-2 text-base font-[family-name:var(--font-caveat)] neon-magenta">
-                ¡Excelente decisión!
-              </p>
-              <p className="mt-1 text-muted-foreground">
-                Parece que buscas talento. Hablemos de tu proyecto.
-              </p>
-              <div className="mt-4 flex gap-2">
-                <button
-                  type="button"
-                  onClick={goToContact}
-                  className="bg-primary px-3 py-1.5 font-semibold text-primary-foreground hover:opacity-90 transition-opacity"
-                >
-                  Ir a contacto →
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowPopup(false)}
-                  className="px-3 py-1.5 text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  Cerrar
-                </button>
+    <>
+      <SiteCrash />
+      <LightsOut />
+      <div className="pointer-events-none fixed inset-x-0 bottom-6 z-[99996] flex justify-center px-4">
+        <AnimatePresence>
+          {showPopup && (
+            <motion.div
+              role="status"
+              initial={{ opacity: 0, y: 24, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 16, scale: 0.98 }}
+              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+              className="pointer-events-auto w-full max-w-[380px]"
+            >
+              <div className="sketch-border-heavy hextech-glow bg-card p-5 font-mono text-xs shadow-2xl">
+                <p className="text-[oklch(0.70_0.20_145)] tracking-wider">{'>'} ACCESO CONCEDIDO</p>
+                <p className="mt-2 text-base font-[family-name:var(--font-caveat)] neon-magenta">
+                  ¡Excelente decisión!
+                </p>
+                <p className="mt-1 text-muted-foreground">
+                  Parece que buscas talento. Hablemos de tu proyecto.
+                </p>
+                <div className="mt-4 flex gap-2">
+                  <button
+                    type="button"
+                    onClick={goToContact}
+                    className="bg-primary px-3 py-1.5 font-semibold text-primary-foreground hover:opacity-90 transition-opacity"
+                  >
+                    Ir a contacto →
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowPopup(false)}
+                    className="px-3 py-1.5 text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    Cerrar
+                  </button>
+                </div>
               </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </>
   )
 }

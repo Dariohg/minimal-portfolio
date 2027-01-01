@@ -1,3 +1,8 @@
+'use client'
+
+import { useRef } from 'react'
+import { getPlayground } from '@/lib/physics-playground'
+
 // Garabatos a mano en las esquinas de una .doodle-card: siempre visibles en
 // tenue y, al pasar el mouse, se vuelven a trazar encima en color
 
@@ -51,9 +56,43 @@ function fit(box: [number, number, number, number], corner: Corner) {
   return `translate(${tx.toFixed(1)} ${ty.toFixed(1)}) scale(${k.toFixed(2)})`
 }
 
+const HOLD_MS = 380
+const HIT = { w: 44, h: 16 } // zona para agarrar cada garabato: dentro del margen de la tarjeta
+
+// Easter egg: mantener presionado un garabato lo despega; cae con física, se puede
+// lanzar y, tras un rato quieto, se desvanece y vuelve a dibujarse en su esquina
+function detach(cornerSvg: SVGSVGElement, d: string, box: [number, number, number, number], ink: string) {
+  const g = cornerSvg.querySelector('g')
+  if (!g) return
+  const rect = g.getBoundingClientRect()
+  const [x, y, w, h] = box
+  const height = 46
+  const width = Math.min(130, Math.max(26, (w / h) * height))
+  const color = getComputedStyle(document.documentElement).getPropertyValue(ink === 'c1' ? '--primary' : '--secondary').trim()
+  const el = document.createElement('div')
+  el.setAttribute('aria-hidden', 'true')
+  el.innerHTML = `<svg viewBox="${x - 3} ${y - 3} ${w + 6} ${h + 6}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="overflow:visible;filter:drop-shadow(0 0 6px ${color})"><path d="${d}" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`
+  cornerSvg.style.opacity = '0'
+  const pg = getPlayground()
+  const item = pg.add(el, { x: rect.left + rect.width / 2 - width / 2, y: rect.top + rect.height / 2 - height / 2, width, height }, () => {
+    pg.remove(item)
+    cornerSvg.style.transition = 'opacity 0.6s'
+    cornerSvg.style.opacity = '1'
+  })
+  // Sale disparado un poco hacia arriba, como si lo arrancaras
+  item.body.force = { x: (Math.random() - 0.5) * 0.02, y: -0.03 }
+}
+
 /** `variant` elige el juego de garabatos; usar el índice de la tarjeta para que no se repitan */
 export function Doodles({ variant = 0 }: { variant?: number }) {
   const set = variant % SETS.length
+  const hold = useRef<{ timer: number; x: number; y: number } | null>(null)
+
+  const cancel = () => {
+    if (hold.current) window.clearTimeout(hold.current.timer)
+    hold.current = null
+  }
+
   return (
     <svg className="doodles" aria-hidden focusable="false">
       {CORNERS.map(({ c, x, y, ink }, i) => (
@@ -62,6 +101,32 @@ export function Doodles({ variant = 0 }: { variant?: number }) {
             <path className="ghost" d={SETS[set][c]} vectorEffect="non-scaling-stroke" />
             <path className={`ink ${ink} d${i + 1}`} d={SETS[set][c]} pathLength={1} vectorEffect="non-scaling-stroke" />
           </g>
+          <rect
+            className="doodle-grab"
+            x={c.endsWith('l') ? 0 : -HIT.w}
+            y={c.startsWith('t') ? 0 : -HIT.h}
+            width={HIT.w}
+            height={HIT.h}
+            onPointerDown={(e) => {
+              const corner = e.currentTarget.parentNode as SVGSVGElement
+              if (corner.style.opacity === '0') return
+              corner.classList.add('is-holding')
+              const timer = window.setTimeout(() => {
+                corner.classList.remove('is-holding')
+                hold.current = null
+                detach(corner, SETS[set][c], BOXES[set][c], ink)
+              }, HOLD_MS)
+              hold.current = { timer, x: e.clientX, y: e.clientY }
+            }}
+            onPointerMove={(e) => {
+              if (hold.current && Math.hypot(e.clientX - hold.current.x, e.clientY - hold.current.y) > 8) {
+                ;(e.currentTarget.parentNode as SVGSVGElement).classList.remove('is-holding')
+                cancel()
+              }
+            }}
+            onPointerUp={(e) => { (e.currentTarget.parentNode as SVGSVGElement).classList.remove('is-holding'); cancel() }}
+            onPointerLeave={(e) => { (e.currentTarget.parentNode as SVGSVGElement).classList.remove('is-holding'); cancel() }}
+          />
         </svg>
       ))}
     </svg>
