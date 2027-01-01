@@ -39,9 +39,9 @@ function ZaunError() {
 
 // ─── Input styles ───────────────────────────────────────────────────────────────
 const inputClass = [
-  'bg-white/5 border border-white/15 font-mono text-sm text-white/90 placeholder:text-white/30',
+  'bg-background/70 border border-border font-mono text-sm text-foreground placeholder:text-muted-foreground/70',
   'focus-visible:border-primary/60 focus-visible:ring-0 focus-visible:outline-none',
-  'focus-visible:shadow-[0_0_15px_oklch(0.72_0.28_320_/_0.2)]',
+  'focus-visible:shadow-[0_0_15px_color-mix(in_oklch,var(--primary)_20%,transparent)]',
 ].join(' ')
 
 export function ContactForm({ onSuccess }: { onSuccess?: () => void }) {
