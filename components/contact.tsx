@@ -94,6 +94,7 @@ export function Contact() {
           </DrawerTrigger>
 
           <DrawerContent
+            className="bg-card"
             style={{
               borderTop: '2px solid color-mix(in oklch, var(--primary) 50%, transparent)',
               boxShadow: '0 -4px 30px color-mix(in oklch, var(--primary) 15%, transparent)',
@@ -109,9 +110,7 @@ export function Contact() {
                 </DrawerDescription>
               </DrawerHeader>
 
-              <div className="p-4 pb-0 graffiti-bg">
-                {/* Drag indicator */}
-                <div className="w-12 h-1.5 bg-primary/40 rounded-full mx-auto mb-4" />
+              <div className="p-4 pb-0">
                 <ContactForm onSuccess={() => setOpen(false)} />
               </div>
 

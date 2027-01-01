@@ -63,7 +63,7 @@ export function CustomCursor() {
         <>
             {/* 1. EL PUNTERO (Precisión) - Se mueve instantáneamente */}
             <motion.div
-                className="fixed top-0 left-0 z-[9999] pointer-events-none rounded-full bg-primary"
+                className="fixed top-0 left-0 z-[100001] pointer-events-none rounded-full bg-primary"
                 style={{
                     x: cursorX,
                     y: cursorY,
@@ -80,7 +80,7 @@ export function CustomCursor() {
 
             {/* 2. EL SEGUIDOR (Estética) - Se mueve con física suave (lag) */}
             <motion.div
-                className="fixed top-0 left-0 z-[9998] pointer-events-none rounded-full sketch-circle"
+                className="fixed top-0 left-0 z-[100000] pointer-events-none rounded-full sketch-circle"
                 style={{
                     x: springX, // Este usa los valores con "Spring" (retraso)
                     y: springY,
