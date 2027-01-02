@@ -76,13 +76,13 @@ export function Contact() {
 
         {/* Drawer Trigger */}
         <Drawer open={open} onOpenChange={setOpen}>
-          <DrawerTrigger asChild>
-            <motion.div
-              className="inline-block mb-8"
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-            >
+          <motion.div
+            className="inline-block mb-8"
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+          >
+            <DrawerTrigger asChild>
               <Button
                 size="lg"
                 className="sketch-border-heavy hextech-glow bg-primary text-primary-foreground font-semibold"
@@ -90,8 +90,8 @@ export function Contact() {
                 <Mail className="mr-2 h-4 w-4" />
                 Enviar mensaje
               </Button>
-            </motion.div>
-          </DrawerTrigger>
+            </DrawerTrigger>
+          </motion.div>
 
           <DrawerContent
             className="bg-card"

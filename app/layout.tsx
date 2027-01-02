@@ -11,6 +11,7 @@ import { ThemeTransitionProvider } from "@/components/ui/theme-transition"
 import { LoadingScreen } from "@/components/ui/loading-screen"
 import { MotionProvider } from "@/components/motion-provider"
 import { EasterEggs } from "@/components/easter-eggs"
+import { SITE_URL } from "@/lib/site"
 
 const caveat = Caveat({
     subsets: ["latin"],
@@ -29,7 +30,7 @@ const spaceGrotesk = Space_Grotesk({
     weight: ["400", "500", "600", "700"],
 })
 
-const BASE_URL = 'https://dariohg.site'
+const BASE_URL = SITE_URL
 
 export const metadata: Metadata = {
     metadataBase: new URL(BASE_URL),
@@ -89,9 +90,6 @@ export const metadata: Metadata = {
         canonical: BASE_URL,
     },
 
-    verification: {
-        google: '',
-    },
 }
 
 const schemaOrg = {

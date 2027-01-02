@@ -117,7 +117,7 @@ export function ProjectGallery({ screens, title }: { screens: ProjectScreen[]; t
             >
               <PhoneMockup
                 src={s.src}
-                alt={`${title}: ${s.label}`}
+                alt="" // el botón ya la nombra ("Ampliar: …"); un alt distinto confunde a los lectores de pantalla
                 statusBar={s.statusBar}
                 sizes="(min-width: 640px) 250px, 56vw"
                 priority={Math.abs(offset) <= 1}
@@ -180,15 +180,18 @@ export function ProjectGallery({ screens, title }: { screens: ProjectScreen[]; t
       </div>
 
       {count > 1 && (
-        <div className="mt-4 flex justify-center gap-2">
+        <div className="mt-3 flex justify-center">
           {screens.map((s, i) => (
             <button
               key={s.src}
               type="button"
               onClick={() => go(i)}
               aria-label={`Ir a la captura ${i + 1}: ${s.label}`}
-              className={`h-1.5 rounded-full transition-all duration-300 ${i === active ? 'w-6 bg-primary' : 'w-1.5 bg-muted-foreground/40 hover:bg-muted-foreground'}`}
-            />
+              // Punto pequeño, pero con área de toque de 24 px
+              className="group/dot flex h-6 min-w-6 items-center justify-center"
+            >
+              <span className={`h-1.5 rounded-full transition-all duration-300 ${i === active ? 'w-6 bg-primary' : 'w-1.5 bg-muted-foreground/40 group-hover/dot:bg-muted-foreground'}`} />
+            </button>
           ))}
         </div>
       )}

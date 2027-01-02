@@ -136,6 +136,11 @@ class Playground {
     this.raf = requestAnimationFrame(this.loop)
   }
 
+  /** Giro inicial, para que las piezas no caigan todas igual */
+  spin(item: PhysicsItem, velocity: number) {
+    Body.setAngularVelocity(item.body, velocity)
+  }
+
   setStatic(flag: boolean) {
     for (const item of this.items) Body.setStatic(item.body, flag)
   }
