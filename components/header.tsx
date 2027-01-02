@@ -162,6 +162,7 @@ export function Header() {
                   size="icon"
                   onClick={toggleTheme}
                   className="ml-2 sketch-circle hextech-glow hover:rotate-180 transition-all duration-500"
+                  aria-label={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
                 >
                   {isDark
                     ? <Sun className="h-4 w-4 text-secondary" />
@@ -187,7 +188,7 @@ export function Header() {
                 onClick={toggleTheme}
                 className="flex items-center justify-center w-8 h-8 rounded-full transition-all duration-300 hover:rotate-180"
                 style={{ background: 'color-mix(in oklch, var(--primary) 10%, transparent)' }}
-                aria-label="Toggle theme"
+                aria-label={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
               >
                 {isDark
                   ? <Sun className="h-3.5 w-3.5 text-secondary" />

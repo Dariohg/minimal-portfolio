@@ -1,4 +1,5 @@
 import { ImageResponse } from 'next/og'
+import { SITE_HOST } from '@/lib/site'
 
 export const runtime = 'edge'
 export const alt = 'Darío Hernández — Desarrollador Front-End'
@@ -77,7 +78,7 @@ export default async function Image() {
           color: 'rgba(180, 50, 180, 0.6)',
           fontFamily: 'monospace',
         }}>
-          dariohg.site
+          {SITE_HOST}
         </div>
       </div>
     ),

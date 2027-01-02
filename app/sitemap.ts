@@ -1,8 +1,9 @@
 import { MetadataRoute } from 'next'
 import { projects } from '@/data/projects'
+import { SITE_URL } from '@/lib/site'
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const BASE_URL = 'https://dariohg.site'
+  const BASE_URL = SITE_URL
 
   const projectUrls = projects.map((project) => ({
     url: `${BASE_URL}/proyectos/${project.id}`,

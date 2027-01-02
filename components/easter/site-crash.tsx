@@ -4,8 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { RotateCcw } from 'lucide-react'
 import { useLenis } from '@/components/smooth-scroll'
-import Matter from 'matter-js'
-import { createPlayground, type Playground } from '@/lib/physics-playground'
+import type { Playground } from '@/lib/physics-playground'
 
 // Lo que se puede "caer" fuera de las tarjetas: títulos, botones, enlaces e imágenes visibles
 const SELECTOR = [
@@ -211,9 +210,12 @@ export function SiteCrash() {
       if (playground.current) return
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
       document.documentElement.classList.add('site-glitch')
-      window.setTimeout(() => {
+      // matter-js se descarga aquí, durante el glitch, y no con la página
+      const physics = import('@/lib/physics-playground')
+      window.setTimeout(async () => {
         document.documentElement.classList.remove('site-glitch')
-        if (reduce) return // sin animaciones: solo el glitch corto
+        if (reduce || playground.current) return // sin animaciones: solo el glitch corto
+        const { createPlayground } = await physics
         lenis?.stop()
         unlock.current = lockScroll()
         const pg = createPlayground({ blocking: true })
@@ -224,7 +226,7 @@ export function SiteCrash() {
         for (const piece of broken.pieces) {
           const item = pg.add(piece.el, piece.rect)
           // Un empujón aleatorio para que no caigan todas igual
-          Matter.Body.setAngularVelocity(item.body, (Math.random() - 0.5) * 0.12)
+          pg.spin(item, (Math.random() - 0.5) * 0.12)
         }
         setActive(true)
       }, 650)

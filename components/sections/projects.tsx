@@ -132,45 +132,37 @@ export function ProjectSplitCard({ project, index }: { project: Project; index: 
             </div>
 
             <div className="relative z-10 flex flex-wrap items-center gap-3 pt-2">
-              <Link href={`/proyectos/${project.id}`}>
-                <Button
-                  className="h-11 rounded-md px-6 font-semibold"
-                  style={{
-                    background: a.text,
-                    color: a.on,
-                    boxShadow: `0 0 0 1px ${a.border}, 0 0 24px ${a.glow}`,
-                    transition: "transform 160ms var(--ease-zaun)",
-                  }}
-                >
+              {/* Enlaces con estilo de botón (asChild): sin botones anidados dentro de enlaces */}
+              <Button
+                asChild
+                className="h-11 rounded-md px-6 font-semibold"
+                style={{
+                  background: a.text,
+                  color: a.on,
+                  boxShadow: `0 0 0 1px ${a.border}, 0 0 24px ${a.glow}`,
+                  transition: "transform 160ms var(--ease-zaun)",
+                }}
+              >
+                <Link href={`/proyectos/${project.id}`}>
                   Ver Detalles
                   <ArrowRight className="ml-2 w-4 h-4" />
-                </Button>
-              </Link>
+                </Link>
+              </Button>
 
               {project.links.github && (
-                <a href={project.links.github} target="_blank" rel="noopener noreferrer">
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    className="h-11 w-11 rounded-md"
-                    style={{ borderColor: a.border, color: a.text }}
-                  >
+                <Button asChild variant="outline" size="icon" className="h-11 w-11 rounded-md" style={{ borderColor: a.border, color: a.text }}>
+                  <a href={project.links.github} target="_blank" rel="noopener noreferrer" aria-label={`Código de ${project.title} en GitHub`}>
                     <Github className="w-4 h-4" />
-                  </Button>
-                </a>
+                  </a>
+                </Button>
               )}
 
               {project.links.live && (
-                <a href={project.links.live} target="_blank" rel="noopener noreferrer">
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    className="h-11 w-11 rounded-md"
-                    style={{ borderColor: a.border, color: a.text }}
-                  >
+                <Button asChild variant="outline" size="icon" className="h-11 w-11 rounded-md" style={{ borderColor: a.border, color: a.text }}>
+                  <a href={project.links.live} target="_blank" rel="noopener noreferrer" aria-label={`Ver ${project.title} en vivo`}>
                     <ExternalLink className="w-4 h-4" />
-                  </Button>
-                </a>
+                  </a>
+                </Button>
               )}
             </div>
           </div>

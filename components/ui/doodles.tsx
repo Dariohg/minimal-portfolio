@@ -1,7 +1,9 @@
 'use client'
 
 import { useRef } from 'react'
-import { getPlayground } from '@/lib/physics-playground'
+
+// matter-js pesa ~80 KB: solo se descarga cuando alguien empieza a despegar un garabato
+const loadPhysics = () => import('@/lib/physics-playground')
 
 // Garabatos a mano en las esquinas de una .doodle-card: siempre visibles en
 // tenue y, al pasar el mouse, se vuelven a trazar encima en color
@@ -61,7 +63,7 @@ const HIT = { w: 44, h: 16 } // zona para agarrar cada garabato: dentro del marg
 
 // Easter egg: mantener presionado un garabato lo despega; cae con física, se puede
 // lanzar y, tras un rato quieto, se desvanece y vuelve a dibujarse en su esquina
-function detach(cornerSvg: SVGSVGElement, d: string, box: [number, number, number, number], ink: string) {
+async function detach(cornerSvg: SVGSVGElement, d: string, box: [number, number, number, number], ink: string) {
   const g = cornerSvg.querySelector('g')
   if (!g) return
   const rect = g.getBoundingClientRect()
@@ -72,6 +74,7 @@ function detach(cornerSvg: SVGSVGElement, d: string, box: [number, number, numbe
   const el = document.createElement('div')
   el.setAttribute('aria-hidden', 'true')
   el.innerHTML = `<svg viewBox="${x - 3} ${y - 3} ${w + 6} ${h + 6}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="overflow:visible;filter:drop-shadow(0 0 6px ${color})"><path d="${d}" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`
+  const { getPlayground } = await loadPhysics()
   cornerSvg.style.opacity = '0'
   const pg = getPlayground()
   const item = pg.add(el, { x: rect.left + rect.width / 2 - width / 2, y: rect.top + rect.height / 2 - height / 2, width, height }, () => {
@@ -110,11 +113,12 @@ export function Doodles({ variant = 0 }: { variant?: number }) {
             onPointerDown={(e) => {
               const corner = e.currentTarget.parentNode as SVGSVGElement
               if (corner.style.opacity === '0') return
+              void loadPhysics() // se adelanta la descarga mientras se mantiene presionado
               corner.classList.add('is-holding')
               const timer = window.setTimeout(() => {
                 corner.classList.remove('is-holding')
                 hold.current = null
-                detach(corner, SETS[set][c], BOXES[set][c], ink)
+                void detach(corner, SETS[set][c], BOXES[set][c], ink)
               }, HOLD_MS)
               hold.current = { timer, x: e.clientX, y: e.clientY }
             }}

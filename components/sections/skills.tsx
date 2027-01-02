@@ -52,7 +52,7 @@ function LevelBlocks({ level }: { level: string }) {
   const cfg    = LEVEL_CONFIG[level as Level] ?? LEVEL_CONFIG.beginner
 
   return (
-    <div ref={ref} className="flex items-end gap-[2px]" aria-label={cfg.label}>
+    <div ref={ref} className="flex items-end gap-[2px]" role="img" aria-label={`Nivel: ${cfg.label}`}>
       {Array.from({ length: 5 }, (_, i) => (
         <motion.div
           key={i}
