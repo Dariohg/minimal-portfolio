@@ -2,7 +2,23 @@
 
 import { SectionHeading } from "@/components/ui/section-heading"
 import Link from "next/link"
-import { featuredProjects } from "@/data/projects"
+import { projectsByLang, type featuredProjects } from "@/data/projects"
+import { useCopy, useLocalePath, useLang } from "@/lib/i18n"
+
+const COPY = {
+  es: {
+    label: "Proyectos", titleA: "Construidos para impacto,", titleB: "no solo para demo.",
+    description: "Proyectos personales donde llevo una idea de principio a fin: arquitectura, interfaz y lógica de negocio.",
+    contribution: "Mi aporte", details: "Ver Detalles", all: "Ver Todos los Proyectos",
+    code: (t: string) => `Código de ${t} en GitHub`, live: (t: string) => `Ver ${t} en vivo`,
+  },
+  en: {
+    label: "Projects", titleA: "Built for impact,", titleB: "not just for demos.",
+    description: "Personal projects where I take an idea from start to finish: architecture, interface and business logic.",
+    contribution: "My contribution", details: "View Details", all: "View All Projects",
+    code: (t: string) => `${t} source code on GitHub`, live: (t: string) => `See ${t} live`,
+  },
+}
 import { Button } from "@/components/ui/button"
 import { motion } from "framer-motion"
 import { ArrowRight, Github, ExternalLink } from "lucide-react"
@@ -46,6 +62,8 @@ export function ProjectSplitCard({ project, index }: { project: Project; index: 
   })
   const accentColors = [accent("--secondary"), accent("--primary")]
   const a = accentColors[index % accentColors.length]
+  const t = useCopy(COPY)
+  const href = useLocalePath()
   const reverse = index % 2 !== 0
   // Sin capturas, la tarjeta va a una sola columna (sin panel lateral repetido)
   const hasScreens = Boolean(project.screens?.length)
@@ -111,7 +129,7 @@ export function ProjectSplitCard({ project, index }: { project: Project; index: 
             {!hasScreens && project.contribution && (
               <div className="relative z-10 max-w-3xl border-l-2 pl-4" style={{ borderColor: a.border }}>
                 <p className="mb-1 font-mono text-xs uppercase tracking-widest" style={{ color: a.text }}>
-                  Mi aporte
+                  {t.contribution}
                 </p>
                 <p className="text-sm leading-relaxed text-muted-foreground md:text-base">
                   {project.contribution}
@@ -143,15 +161,15 @@ export function ProjectSplitCard({ project, index }: { project: Project; index: 
                   transition: "transform 160ms var(--ease-zaun)",
                 }}
               >
-                <Link href={`/proyectos/${project.id}`}>
-                  Ver Detalles
+                <Link href={href(`/proyectos/${project.id}`)}>
+                  {t.details}
                   <ArrowRight className="ml-2 w-4 h-4" />
                 </Link>
               </Button>
 
               {project.links.github && (
                 <Button asChild variant="outline" size="icon" className="h-11 w-11 rounded-md" style={{ borderColor: a.border, color: a.text }}>
-                  <a href={project.links.github} target="_blank" rel="noopener noreferrer" aria-label={`Código de ${project.title} en GitHub`}>
+                  <a href={project.links.github} target="_blank" rel="noopener noreferrer" aria-label={t.code(project.title)}>
                     <Github className="w-4 h-4" />
                   </a>
                 </Button>
@@ -159,7 +177,7 @@ export function ProjectSplitCard({ project, index }: { project: Project; index: 
 
               {project.links.live && (
                 <Button asChild variant="outline" size="icon" className="h-11 w-11 rounded-md" style={{ borderColor: a.border, color: a.text }}>
-                  <a href={project.links.live} target="_blank" rel="noopener noreferrer" aria-label={`Ver ${project.title} en vivo`}>
+                  <a href={project.links.live} target="_blank" rel="noopener noreferrer" aria-label={t.live(project.title)}>
                     <ExternalLink className="w-4 h-4" />
                   </a>
                 </Button>
@@ -198,6 +216,9 @@ export function ProjectSplitCard({ project, index }: { project: Project; index: 
 }
 
 export function Projects() {
+  const t = useCopy(COPY)
+  const href = useLocalePath()
+  const featured = projectsByLang[useLang()].filter((p) => p.featured)
   return (
     <section id="proyectos" className="relative overflow-hidden py-16 md:py-24">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-primary/20" />
@@ -206,16 +227,16 @@ export function Projects() {
         <div className="mx-auto mb-12 max-w-6xl">
           <SectionHeading
             index="03"
-            label="Proyectos"
-            title={<>Construidos para impacto,<br />no solo para demo.</>}
-            description="Proyectos personales donde llevo una idea de principio a fin: arquitectura, interfaz y lógica de negocio."
+            label={t.label}
+            title={<>{t.titleA}<br />{t.titleB}</>}
+            description={t.description}
           />
         </div>
       </div>
 
       <div className="container mx-auto px-4 sm:px-6">
         <div className="mx-auto mt-12 flex max-w-6xl flex-col gap-10">
-          {featuredProjects.map((project, i) => (
+          {featured.map((project, i) => (
             <ProjectSplitCard key={project.id} project={project} index={i} />
           ))}
         </div>
@@ -228,11 +249,9 @@ export function Projects() {
           viewport={{ once: true, margin: '-20px' }}
           transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
         >
-          <Link href="/proyectos">
-            <Button size="lg" className="text-base">
-              Ver Todos los Proyectos
-            </Button>
-          </Link>
+          <Button asChild size="lg" className="text-base">
+            <Link href={href("/proyectos")}>{t.all}</Link>
+          </Button>
         </motion.div>
       </div>
     </section>

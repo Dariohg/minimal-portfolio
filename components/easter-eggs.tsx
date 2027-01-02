@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { useLang } from '@/lib/i18n'
 import { useRouter } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useLenis } from '@/components/smooth-scroll'
@@ -92,6 +93,7 @@ function launchConfetti() {
 // ─── Component ─────────────────────────────────────────────────────────────────
 export function EasterEggs() {
   const router    = useRouter()
+  const en        = useLang() === 'en'
   const { lenis } = useLenis()
   const [showPopup, setShowPopup] = useState(false)
   const bufferRef = useRef('')
@@ -122,7 +124,7 @@ export function EasterEggs() {
   const goToContact = () => {
     setShowPopup(false)
     const el = document.getElementById('contacto')
-    if (!el) { router.push('/#contacto'); return }
+    if (!el) { router.push(en ? '/en#contacto' : '/#contacto'); return }
     if (lenis) lenis.scrollTo(el, { offset: -80 })
     else el.scrollIntoView({ behavior: 'smooth' })
   }
@@ -143,12 +145,12 @@ export function EasterEggs() {
               className="pointer-events-auto w-full max-w-[380px]"
             >
               <div className="sketch-border-heavy hextech-glow bg-card p-5 font-mono text-xs shadow-2xl">
-                <p className="text-[oklch(0.70_0.20_145)] tracking-wider">{'>'} ACCESO CONCEDIDO</p>
+                <p className="text-[oklch(0.70_0.20_145)] tracking-wider">{'>'} {en ? 'ACCESS GRANTED' : 'ACCESO CONCEDIDO'}</p>
                 <p className="mt-2 text-base font-[family-name:var(--font-caveat)] neon-magenta">
-                  ¡Excelente decisión!
+                  {en ? 'Excellent decision!' : '¡Excelente decisión!'}
                 </p>
                 <p className="mt-1 text-muted-foreground">
-                  Parece que buscas talento. Hablemos de tu proyecto.
+                  {en ? "Looks like you're looking for talent. Let's talk about your project." : 'Parece que buscas talento. Hablemos de tu proyecto.'}
                 </p>
                 <div className="mt-4 flex gap-2">
                   <button
@@ -156,14 +158,14 @@ export function EasterEggs() {
                     onClick={goToContact}
                     className="bg-primary px-3 py-1.5 font-semibold text-primary-foreground hover:opacity-90 transition-opacity"
                   >
-                    Ir a contacto →
+                    {en ? 'Go to contact →' : 'Ir a contacto →'}
                   </button>
                   <button
                     type="button"
                     onClick={() => setShowPopup(false)}
                     className="px-3 py-1.5 text-muted-foreground hover:text-foreground transition-colors"
                   >
-                    Cerrar
+                    {en ? 'Close' : 'Cerrar'}
                   </button>
                 </div>
               </div>

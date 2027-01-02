@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { useLang } from '@/lib/i18n'
 import { SprayCan, PenLine, Eraser, Droplets, Undo2, Trash2, Download, X } from 'lucide-react'
 
 // ─── Easter egg: estudio de grafiti sobre el hero ──────────────────────────────
@@ -8,17 +9,17 @@ import { SprayCan, PenLine, Eraser, Droplets, Undo2, Trash2, Download, X } from 
 // colores, grosores, spray/marcador/borrador, goteo, deshacer, limpiar y descarga.
 
 const COLORS = [
-  { name: 'Magenta', value: '#ff46dc' },
-  { name: 'Cian', value: '#28dceb' },
-  { name: 'Violeta', value: '#aa6eff' },
-  { name: 'Amarillo', value: '#ffd23f' },
-  { name: 'Blanco', value: '#f4f1ea' },
-  { name: 'Negro', value: '#15121c' },
+  { name: 'Magenta', en: 'Magenta', value: '#ff46dc' },
+  { name: 'Cian', en: 'Cyan', value: '#28dceb' },
+  { name: 'Violeta', en: 'Violet', value: '#aa6eff' },
+  { name: 'Amarillo', en: 'Yellow', value: '#ffd23f' },
+  { name: 'Blanco', en: 'White', value: '#f4f1ea' },
+  { name: 'Negro', en: 'Black', value: '#15121c' },
 ]
 const SIZES = [
-  { name: 'Fino', value: 12 },
-  { name: 'Medio', value: 22 },
-  { name: 'Grueso', value: 38 },
+  { name: 'Fino', en: 'Thin', value: 12 },
+  { name: 'Medio', en: 'Medium', value: 22 },
+  { name: 'Grueso', en: 'Thick', value: 38 },
 ]
 type Tool = 'spray' | 'marker' | 'eraser'
 const STEP = 3           // px entre pasos al interpolar el trazo
@@ -104,6 +105,7 @@ function paintArcaneWall(ctx: CanvasRenderingContext2D, w: number, h: number, is
 
 export function HeroSpray() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const en = useLang() === 'en'
   const [tool, setTool] = useState<Tool>('spray')
   const [color, setColor] = useState(COLORS[0].value)
   const [size, setSize] = useState(SIZES[1].value)
@@ -347,7 +349,7 @@ export function HeroSpray() {
       {!showBar && !canUndo && (
         <p className="pointer-events-none absolute bottom-7 left-8 z-20 hidden font-mono text-[11px] tracking-wider text-white/55 [@media(pointer:fine)]:lg:block [html:not(.dark)_&]:text-foreground/55">
           <SprayCan className="mr-1.5 inline h-3.5 w-3.5 -translate-y-px" />
-          mantén presionado para pintar
+          {en ? 'hold down to paint' : 'mantén presionado para pintar'}
         </p>
       )}
 
@@ -356,19 +358,19 @@ export function HeroSpray() {
           data-spray-ui
           className="absolute bottom-6 left-1/2 z-30 flex -translate-x-1/2 flex-wrap items-center justify-center gap-1.5 rounded-xl border border-border bg-card/90 p-1.5 shadow-lg backdrop-blur-md lg:left-8 lg:translate-x-0"
           role="toolbar"
-          aria-label="Herramientas de grafiti"
+          aria-label={en ? 'Graffiti tools' : 'Herramientas de grafiti'}
         >
           <button type="button" className={btn(tool === 'spray')} onClick={() => setTool('spray')} title="Spray" aria-label="Spray"><SprayCan className="h-4 w-4" /></button>
-          <button type="button" className={btn(tool === 'marker')} onClick={() => setTool('marker')} title="Marcador" aria-label="Marcador"><PenLine className="h-4 w-4" /></button>
-          <button type="button" className={btn(tool === 'eraser')} onClick={() => setTool('eraser')} title="Borrador" aria-label="Borrador"><Eraser className="h-4 w-4" /></button>
+          <button type="button" className={btn(tool === 'marker')} onClick={() => setTool('marker')} title={en ? 'Marker' : 'Marcador'} aria-label={en ? 'Marker' : 'Marcador'}><PenLine className="h-4 w-4" /></button>
+          <button type="button" className={btn(tool === 'eraser')} onClick={() => setTool('eraser')} title={en ? 'Eraser' : 'Borrador'} aria-label={en ? 'Eraser' : 'Borrador'}><Eraser className="h-4 w-4" /></button>
           <span className="mx-0.5 h-6 w-px bg-border" aria-hidden />
           {COLORS.map((c) => (
             <button
               key={c.value}
               type="button"
               onClick={() => { setColor(c.value); if (tool === 'eraser') setTool('spray') }}
-              title={c.name}
-              aria-label={`Color ${c.name}`}
+              title={en ? c.en : c.name}
+              aria-label={`Color ${en ? c.en : c.name}`}
               aria-pressed={color === c.value}
               className={`h-6 w-6 rounded-full border border-black/20 transition-transform ${color === c.value ? 'scale-110 ring-2 ring-foreground ring-offset-2 ring-offset-card' : 'hover:scale-110'}`}
               style={{ background: c.value }}
@@ -376,16 +378,16 @@ export function HeroSpray() {
           ))}
           <span className="mx-0.5 h-6 w-px bg-border" aria-hidden />
           {SIZES.map((s) => (
-            <button key={s.value} type="button" className={btn(size === s.value)} onClick={() => setSize(s.value)} title={s.name} aria-label={`Grosor ${s.name}`}>
+            <button key={s.value} type="button" className={btn(size === s.value)} onClick={() => setSize(s.value)} title={en ? s.en : s.name} aria-label={en ? `${s.en} stroke` : `Grosor ${s.name}`}>
               <span className="rounded-full bg-current" style={{ width: s.value / 3.2, height: s.value / 3.2 }} />
             </button>
           ))}
-          <button type="button" className={btn(drips)} onClick={() => setDrips((d) => !d)} title="Goteo (quédate quieto para que escurra)" aria-label="Goteo" aria-pressed={drips}><Droplets className="h-4 w-4" /></button>
+          <button type="button" className={btn(drips)} onClick={() => setDrips((d) => !d)} title={en ? 'Drips (hold still to let it run)' : 'Goteo (quédate quieto para que escurra)'} aria-label={en ? 'Drips' : 'Goteo'} aria-pressed={drips}><Droplets className="h-4 w-4" /></button>
           <span className="mx-0.5 h-6 w-px bg-border" aria-hidden />
-          <button type="button" className={btn(false)} onClick={undo} disabled={!canUndo} title="Deshacer" aria-label="Deshacer"><Undo2 className={`h-4 w-4 ${canUndo ? '' : 'opacity-40'}`} /></button>
-          <button type="button" className={btn(false)} onClick={clear} title="Limpiar" aria-label="Limpiar"><Trash2 className="h-4 w-4" /></button>
-          <button type="button" className={btn(false)} onClick={download} title="Descargar tu grafiti" aria-label="Descargar tu grafiti"><Download className="h-4 w-4" /></button>
-          <button type="button" className={btn(false)} onClick={() => setShowBar(false)} title="Ocultar herramientas" aria-label="Ocultar herramientas"><X className="h-4 w-4" /></button>
+          <button type="button" className={btn(false)} onClick={undo} disabled={!canUndo} title={en ? 'Undo' : 'Deshacer'} aria-label={en ? 'Undo' : 'Deshacer'}><Undo2 className={`h-4 w-4 ${canUndo ? '' : 'opacity-40'}`} /></button>
+          <button type="button" className={btn(false)} onClick={clear} title={en ? 'Clear' : 'Limpiar'} aria-label={en ? 'Clear' : 'Limpiar'}><Trash2 className="h-4 w-4" /></button>
+          <button type="button" className={btn(false)} onClick={download} title={en ? 'Download your graffiti' : 'Descargar tu grafiti'} aria-label={en ? 'Download your graffiti' : 'Descargar tu grafiti'}><Download className="h-4 w-4" /></button>
+          <button type="button" className={btn(false)} onClick={() => setShowBar(false)} title={en ? 'Hide tools' : 'Ocultar herramientas'} aria-label={en ? 'Hide tools' : 'Ocultar herramientas'}><X className="h-4 w-4" /></button>
         </div>
       )}
     </>

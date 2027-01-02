@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { useLang } from '@/lib/i18n'
 import { createPortal } from 'react-dom'
 import { Lightbulb } from 'lucide-react'
 
@@ -29,6 +30,7 @@ export function LightsOut() {
   const [restoring, setRestoring] = useState(false)
   const [spots, setSpots] = useState<{ sw: { x: number; y: number }; msg: { x: number; y: number } } | null>(null)
   const darkRef = useRef<HTMLDivElement>(null)
+  const en = useLang() === 'en'
 
   useEffect(() => {
     const on = () => {
@@ -83,13 +85,13 @@ export function LightsOut() {
           style={{ left: spots.sw.x, top: spots.sw.y }}
         >
           <Lightbulb className="h-6 w-6" />
-          interruptor
+          {en ? 'light switch' : 'interruptor'}
         </button>
         <p
           className="absolute w-64 -translate-x-1/2 -translate-y-1/2 rotate-[-4deg] text-center text-2xl font-bold leading-tight font-[family-name:var(--font-caveat)] text-[oklch(0.78_0.2_330)]"
           style={{ left: spots.msg.x, top: spots.msg.y, textShadow: '0 0 12px oklch(0.72 0.28 320 / 0.7)' }}
         >
-          Si buscas así de bien en la oscuridad, imagina lo que hacemos con la luz prendida.
+          {en ? 'If you search this well in the dark, imagine what we could build with the lights on.' : 'Si buscas así de bien en la oscuridad, imagina lo que hacemos con la luz prendida.'}
           <span className="mt-1 block font-mono text-xs font-normal text-[oklch(0.82_0.16_195)]">rubendarioh99@gmail.com</span>
         </p>
       </div>
@@ -106,8 +108,8 @@ export function LightsOut() {
       />
 
       <p className="pointer-events-none fixed inset-x-0 top-6 z-[99995] px-4 text-center font-mono text-xs text-white/70" aria-live="polite">
-        Se fue la luz. El interruptor puede estar en cualquier parte de la página
-        <span className="hidden sm:inline"> · Esc para salir</span>
+        {en ? 'The lights went out. The switch could be anywhere on the page' : 'Se fue la luz. El interruptor puede estar en cualquier parte de la página'}
+        <span className="hidden sm:inline">{en ? ' · Esc to exit' : ' · Esc para salir'}</span>
       </p>
     </>,
     document.body,

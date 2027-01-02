@@ -1,4 +1,5 @@
 import type { Experience } from "@/types"
+import type { Lang } from "@/lib/i18n"
 
 export const experiences: Experience[] = [
   {
@@ -29,3 +30,35 @@ export const experiences: Experience[] = [
     type: "contract",
   },
 ]
+
+// Versión en inglés, en el mismo orden
+const EN: Pick<Experience, "role" | "period" | "description" | "achievements">[] = [
+  {
+    role: "Frontend Developer",
+    period: "Jan 2026 - Nov 2026",
+    description:
+      "Frontend of Artemis, a SaaS vulnerability management platform for pentesting teams. I started during my professional internship (Jan – Apr 2026) and stayed on the project afterwards.",
+    achievements: [
+      "Led the frontend team (3 developers) during the internship: defined the base architecture and workflow, assigned tasks and reviewed the team's pull requests.",
+      "Built most of the frontend: created 30 of its 49 views, worked on all of them and was the repository's top contributor (560+ commits). After the internship I continued as the lead frontend developer.",
+      "Implemented access control for 9 user roles, showing views, menus and actions according to each role's permissions.",
+      "Built validated forms (React Hook Form, Zod, Server Actions) with a layered architecture and metrics dashboards (ECharts, Recharts), using Next.js, React, TypeScript, Tailwind CSS and shadcn/ui.",
+      "Contributed to a suite of 1,000+ Playwright E2E tests; error monitoring with Sentry and a quality workflow with ESLint, Prettier, Husky and Conventional Commits.",
+    ],
+  },
+  {
+    role: "Frontend Developer — Professional internships I and II",
+    period: "2024",
+    description: "Web system to manage the department's contracts, reports and services.",
+    achievements: [
+      "Built the system's frontend in React, replacing the Excel-based tracking the department used.",
+      "Integrated the interface with the Java backend API, coordinating with the backend team.",
+      "Took part in both phases of the project (Internship I and II).",
+    ],
+  },
+]
+
+export const experiencesByLang: Record<Lang, Experience[]> = {
+  es: experiences,
+  en: experiences.map((e, i) => ({ ...e, ...EN[i] })),
+}

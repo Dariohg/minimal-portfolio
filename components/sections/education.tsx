@@ -2,7 +2,23 @@
 
 import { Doodles } from '@/components/ui/doodles'
 import { SectionHeading } from '@/components/ui/section-heading'
-import { education } from '@/data/education'
+import { educationByLang } from '@/data/education'
+import { useCopy, useLang } from '@/lib/i18n'
+
+const COPY = {
+  es: {
+    label: 'Educación', title: 'Formación y credenciales',
+    description: 'Mi formación académica, las certificaciones que respaldan lo que hago y los cursos con los que sigo aprendiendo.',
+    formal: 'Educación Formal', certs: 'Cursos y credenciales', certsTag: '// INSIGNIAS DE MISIÓN COMPLETADA',
+    view: 'Ver credencial', courses: 'Cursos Especializados', coursesTag: '// MÓDULOS DE ENTRENAMIENTO ADICIONAL',
+  },
+  en: {
+    label: 'Education', title: 'Education and credentials',
+    description: 'My academic background, the certifications that back what I do, and the courses I keep learning from.',
+    formal: 'Formal Education', certs: 'Courses and credentials', certsTag: '// MISSION COMPLETE BADGES',
+    view: 'View credential', courses: 'Specialized Courses', coursesTag: '// ADDITIONAL TRAINING MODULES',
+  },
+}
 import { GraduationCap, Award, BookOpen, ExternalLink } from 'lucide-react'
 import { CredlyBadgeModal } from '@/components/CredlyBadgeModal'
 
@@ -28,6 +44,8 @@ function GraffitiX() {
 
 // ─── Component ─────────────────────────────────────────────────────────────────
 export function Education() {
+  const t = useCopy(COPY)
+  const education = educationByLang[useLang()]
   const degrees        = education.filter((e) => e.type === 'degree')
   const certifications = education.filter((e) => e.type === 'certification')
   const courses        = education.filter((e) => e.type === 'course')
@@ -46,9 +64,9 @@ export function Education() {
 
         <SectionHeading
           index="05"
-          label="Educación"
-          title="Formación y credenciales"
-          description="Mi formación académica, las certificaciones que respaldan lo que hago y los cursos con los que sigo aprendiendo."
+          label={t.label}
+          title={t.title}
+          description={t.description}
           className="mb-16"
         />
 
@@ -63,7 +81,7 @@ export function Education() {
                 <div className="flex items-center gap-2 mb-1">
                   <GraduationCap className="w-4 h-4 text-secondary" />
                   <h3 className="font-bold uppercase tracking-wider text-sm text-primary/80">
-                    Educación Formal
+                    {t.formal}
                   </h3>
                 </div>
 
@@ -102,11 +120,11 @@ export function Education() {
               <div className="flex items-center gap-2 mb-1">
                 <Award className="w-4 h-4 text-secondary" />
                 <h3 className="font-bold uppercase tracking-wider text-sm text-primary/80">
-                  Cursos y credenciales
+                  {t.certs}
                 </h3>
               </div>
               <p className="text-xs font-mono text-primary/80 uppercase tracking-wider mb-5">
-                // INSIGNIAS DE MISIÓN COMPLETADA
+                {t.certsTag}
               </p>
 
               {/* graffiti-line after label */}
@@ -149,7 +167,7 @@ export function Education() {
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
                           >
-                            Ver credencial <ExternalLink className="w-3.5 h-3.5" />
+                            {t.view} <ExternalLink className="w-3.5 h-3.5" />
                           </a>
                         ) : null}
                       </span>
@@ -168,11 +186,11 @@ export function Education() {
                 <div className="flex items-center gap-2 mb-1">
                   <BookOpen className="w-4 h-4 text-accent" />
                   <h3 className="font-bold uppercase tracking-wider text-sm text-primary/80">
-                    Cursos Especializados
+                    {t.courses}
                   </h3>
                 </div>
                 <p className="text-xs font-mono text-primary/80 uppercase tracking-wider mb-5">
-                  // MÓDULOS DE ENTRENAMIENTO ADICIONAL
+                  {t.coursesTag}
                 </p>
 
                 <div className="grid grid-cols-1 gap-3">

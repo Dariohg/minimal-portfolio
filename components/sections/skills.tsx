@@ -3,7 +3,8 @@
 import { Doodles } from '@/components/ui/doodles'
 import { useRef } from 'react'
 import { motion, useInView } from 'framer-motion'
-import { skillCategories } from '@/data/skills'
+import { skillCategories, skillCategoriesByLang } from '@/data/skills'
+import { useLang } from '@/lib/i18n'
 import { InteractiveTerminal } from '@/components/interactive-terminal'
 import { SectionHeading } from '@/components/ui/section-heading'
 import { useSafeReducedMotion } from '@/hooks/use-safe-reduced-motion'
@@ -12,14 +13,6 @@ import { useSafeReducedMotion } from '@/hooks/use-safe-reduced-motion'
 const EASE = [0.16, 1, 0.3, 1] as const
 const VP   = { once: true, margin: '-20px' as const }
 
-const LEVEL_CONFIG = {
-  expert:       { color: 'var(--primary)', label: 'EXPERTO',    blocks: 5 },
-  advanced:     { color: 'var(--secondary)', label: 'AVANZADO',   blocks: 4 },
-  intermediate: { color: 'var(--accent)', label: 'INTERMEDIO', blocks: 3 },
-  beginner:     { color: 'oklch(0.40 0.04 280)', label: 'APRENDIZ',   blocks: 2 },
-} as const
-
-type Level = keyof typeof LEVEL_CONFIG
 type Skill = typeof skillCategories[0]['skills'][0]
 
 // ─── Variants ──────────────────────────────────────────────────────────────────
@@ -45,37 +38,8 @@ const moduleNumVariant = {
   hover: { scale: 1.15, opacity: 1,   transition: { duration: 0.2, ease: EASE } },
 }
 
-// ─── Level blocks ──────────────────────────────────────────────────────────────
-function LevelBlocks({ level }: { level: string }) {
-  const ref    = useRef<HTMLDivElement>(null)
-  const inView = useInView(ref, { once: true })
-  const cfg    = LEVEL_CONFIG[level as Level] ?? LEVEL_CONFIG.beginner
-
-  return (
-    <div ref={ref} className="flex items-end gap-[2px]" role="img" aria-label={`Nivel: ${cfg.label}`}>
-      {Array.from({ length: 5 }, (_, i) => (
-        <motion.div
-          key={i}
-          className={i < cfg.blocks ? undefined : 'level-block-empty'}
-          style={{
-            width: '4px',
-            height: '12px',
-            background: i < cfg.blocks ? cfg.color : undefined,
-            transformOrigin: 'bottom',
-            flexShrink: 0,
-          }}
-          initial={{ scaleY: 0 }}
-          animate={inView ? { scaleY: 1 } : {}}
-          transition={{ duration: 0.2, delay: i * 0.08, ease: EASE }}
-        />
-      ))}
-    </div>
-  )
-}
-
 // ─── Skill row ─────────────────────────────────────────────────────────────────
 function SkillItem({ skill }: { skill: Skill }) {
-  const cfg  = LEVEL_CONFIG[skill.level as Level] ?? LEVEL_CONFIG.beginner
   const Icon = skill.icon
 
   return (
@@ -99,15 +63,6 @@ function SkillItem({ skill }: { skill: Skill }) {
           {skill.name}
         </span>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <LevelBlocks level={skill.level} />
-          <span
-            className="text-[9px] font-mono tracking-wider hidden sm:block"
-            style={{ color: cfg.color }}
-          >
-            {cfg.label}
-          </span>
-        </div>
       </motion.div>
     </motion.div>
   )
@@ -191,6 +146,8 @@ export function Skills() {
   const reduce     = useSafeReducedMotion()
   const sectionRef = useRef<HTMLElement>(null)
   const inView     = useInView(sectionRef, { once: true, margin: '-100px' })
+  const lang       = useLang()
+  const categories = skillCategoriesByLang[lang]
 
 
   return (
@@ -215,15 +172,17 @@ export function Skills() {
 
         <SectionHeading
           index="02"
-          label="Habilidades"
-          title="Con qué construyo"
-          description="Las herramientas y tecnologías que uso a diario para llevar un producto de la idea a producción."
+          label={lang === 'en' ? 'Skills' : 'Habilidades'}
+          title={lang === 'en' ? 'What I build with' : 'Con qué construyo'}
+          description={lang === 'en'
+            ? 'The tools and technologies I use every day to take a product from idea to production.'
+            : 'Las herramientas y tecnologías que uso a diario para llevar un producto de la idea a producción.'}
           className="mb-16"
         />
 
         {/* ── Row 1: Frontend + Backend ── */}
         <div className="grid md:grid-cols-2 gap-6 mb-6">
-          {skillCategories.slice(0, 2).map((cat, i) => (
+          {categories.slice(0, 2).map((cat, i) => (
             <CategoryCard
               key={cat.category}
               category={cat}
@@ -236,7 +195,7 @@ export function Skills() {
 
         {/* ── Row 2: Calidad + Herramientas + Terminal ── */}
         <div className="grid md:grid-cols-3 gap-6">
-          {skillCategories.slice(2, 4).map((cat, i) => (
+          {categories.slice(2, 4).map((cat, i) => (
             <CategoryCard
               key={cat.category}
               category={cat}

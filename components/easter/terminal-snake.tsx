@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { skillCategories } from '@/data/skills'
+import { useLang } from '@/lib/i18n'
 
 // Snake dentro de la terminal: la comida son las tecnologías del stack
 const COLS = 20
@@ -33,6 +34,7 @@ function randomFood(snake: Point[]): Point {
 
 export function TerminalSnake({ onExit }: { onExit: (score: number, best: number) => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const en = useLang() === 'en'
   const [score, setScore] = useState(0)
   const [best, setBest] = useState(0)
   const [status, setStatus] = useState<'playing' | 'paused' | 'over'>('playing')
@@ -204,27 +206,29 @@ export function TerminalSnake({ onExit }: { onExit: (score: number, best: number
   return (
     <div className="flex h-full flex-col gap-2" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       <div className="flex items-center justify-between text-muted-foreground">
-        <span>SNAKE.exe · puntos <span className="font-bold text-secondary">{score}</span></span>
-        <span>récord <span className="font-bold text-primary">{Math.max(best, score)}</span></span>
+        <span>SNAKE.exe · {en ? 'score' : 'puntos'} <span className="font-bold text-secondary">{score}</span></span>
+        <span>{en ? 'best' : 'récord'} <span className="font-bold text-primary">{Math.max(best, score)}</span></span>
       </div>
       <div ref={boardRef} className="relative flex min-h-0 flex-1 items-center justify-center">
-        <canvas ref={canvasRef} className="block rounded-sm" aria-label="Juego Snake" />
+        <canvas ref={canvasRef} className="block rounded-sm" aria-label={en ? 'Snake game' : 'Juego Snake'} />
         {status !== 'playing' && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 rounded-sm bg-background/80 text-center backdrop-blur-[2px]">
             {status === 'paused' ? (
-              <p className="text-foreground">PAUSA · espacio para seguir</p>
+              <p className="text-foreground">{en ? 'PAUSED · space to resume' : 'PAUSA · espacio para seguir'}</p>
             ) : (
               <>
                 <p className="text-sm font-bold text-primary">GAME OVER</p>
-                <p className="text-muted-foreground">{score} tecnologías comidas</p>
-                <p className="text-muted-foreground">Enter para reintentar · Esc para salir</p>
+                <p className="text-muted-foreground">{score} {en ? 'technologies eaten' : 'tecnologías comidas'}</p>
+                <p className="text-muted-foreground">{en ? 'Enter to retry · Esc to quit' : 'Enter para reintentar · Esc para salir'}</p>
               </>
             )}
           </div>
         )}
       </div>
       <p className="truncate text-muted-foreground">
-        {eaten ? <>+1 <span className="text-secondary">{eaten}</span></> : <>Flechas o WASD{' '}<span className="hidden sm:inline">· espacio pausa </span>· Esc sale</>}
+        {eaten ? <>+1 <span className="text-secondary">{eaten}</span></> : en
+          ? <>Arrows or WASD{' '}<span className="hidden sm:inline">· space pauses </span>· Esc quits</>
+          : <>Flechas o WASD{' '}<span className="hidden sm:inline">· espacio pausa </span>· Esc sale</>}
       </p>
     </div>
   )

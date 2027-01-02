@@ -1,5 +1,6 @@
 "use client";
 
+import { useLang } from "@/lib/i18n";
 import { useRef } from "react";
 import {
     motion,
@@ -67,6 +68,7 @@ function ParallaxText({ children, baseVelocity = 100, colorClass }: ParallaxProp
 }
 
 export function VelocityScroll() {
+    const lang = useLang();
     return (
         <section className="py-10 overflow-hidden graffiti-bg">
             <div className="graffiti-line opacity-30" />
@@ -74,7 +76,9 @@ export function VelocityScroll() {
                 Frontend Dev • React • Next.js • TypeScript • Framer Motion •
             </ParallaxText>
             <ParallaxText baseVelocity={2} colorClass="text-secondary/20">
-                UI/UX • Animaciones • Diseño de Sistemas • Clean Code • Performance •
+                {lang === 'en'
+                    ? 'UI/UX • Animations • Design Systems • Clean Code • Performance •'
+                    : 'UI/UX • Animaciones • Diseño de Sistemas • Clean Code • Performance •'}
             </ParallaxText>
             <div className="graffiti-line opacity-30" />
         </section>

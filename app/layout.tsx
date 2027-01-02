@@ -12,6 +12,7 @@ import { LoadingScreen } from "@/components/ui/loading-screen"
 import { MotionProvider } from "@/components/motion-provider"
 import { EasterEggs } from "@/components/easter-eggs"
 import { SITE_URL } from "@/lib/site"
+import { HtmlLang } from "@/components/html-lang"
 
 const caveat = Caveat({
     subsets: ["latin"],
@@ -87,7 +88,8 @@ export const metadata: Metadata = {
     },
 
     alternates: {
-        canonical: BASE_URL,
+        canonical: '/',
+        languages: { es: '/', en: '/en' },
     },
 
 }
@@ -156,6 +158,7 @@ export default function RootLayout({
         {/* Grano de fondo — textura en mosaico detrás del contenido */}
         <div className="film-grain" aria-hidden="true" />
 
+        <HtmlLang />
         <LoadingScreen />
         <ThemeTransitionProvider>
             <CustomCursor />

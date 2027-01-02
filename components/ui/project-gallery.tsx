@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useLang } from '@/lib/i18n'
 import { AnimatePresence, motion, type PanInfo } from 'framer-motion'
 import { ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
@@ -23,11 +24,12 @@ function layout(offset: number) {
 
 function ArrowButton({ dir, onClick, className = '' }: { dir: 'prev' | 'next'; onClick: () => void; className?: string }) {
   const Icon = dir === 'prev' ? ChevronLeft : ChevronRight
+  const en = useLang() === 'en'
   return (
     <button
       type="button"
       onClick={onClick}
-      aria-label={dir === 'prev' ? 'Captura anterior' : 'Captura siguiente'}
+      aria-label={en ? (dir === 'prev' ? 'Previous screenshot' : 'Next screenshot') : (dir === 'prev' ? 'Captura anterior' : 'Captura siguiente')}
       className={`flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background/80 text-muted-foreground backdrop-blur transition-colors hover:border-primary/60 hover:text-foreground ${className}`}
     >
       <Icon className="h-5 w-5" />
@@ -37,6 +39,7 @@ function ArrowButton({ dir, onClick, className = '' }: { dir: 'prev' | 'next'; o
 
 /** Carrusel de capturas: el celular activo al centro y ampliable a pantalla completa */
 export function ProjectGallery({ screens, title }: { screens: ProjectScreen[]; title: string }) {
+  const en = useLang() === 'en'
   const reduce = useSafeReducedMotion()
   const [active, setActive] = useState(0)
   const [zoom, setZoom] = useState(false)
@@ -71,7 +74,7 @@ export function ProjectGallery({ screens, title }: { screens: ProjectScreen[]; t
       className="select-none overflow-x-clip rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-4 focus-visible:ring-offset-background"
       role="region"
       aria-roledescription="carrusel"
-      aria-label={`Capturas de ${title}`}
+      aria-label={en ? `${title} screenshots` : `Capturas de ${title}`}
       tabIndex={0}
       onKeyDown={(e) => {
         // Con la vista ampliada abierta, sus flechas ya las maneja el listener de window
@@ -111,7 +114,7 @@ export function ProjectGallery({ screens, title }: { screens: ProjectScreen[]; t
                 if (isActive) setZoom(true)
                 else go(i)
               }}
-              aria-label={isActive ? `Ampliar: ${s.label}` : `Ver captura: ${s.label}`}
+              aria-label={en ? (isActive ? `Enlarge: ${s.label}` : `View screenshot: ${s.label}`) : (isActive ? `Ampliar: ${s.label}` : `Ver captura: ${s.label}`)}
               aria-current={isActive}
               tabIndex={isActive ? 0 : -1}
             >
@@ -186,7 +189,7 @@ export function ProjectGallery({ screens, title }: { screens: ProjectScreen[]; t
               key={s.src}
               type="button"
               onClick={() => go(i)}
-              aria-label={`Ir a la captura ${i + 1}: ${s.label}`}
+              aria-label={en ? `Go to screenshot ${i + 1}: ${s.label}` : `Ir a la captura ${i + 1}: ${s.label}`}
               // Punto pequeño, pero con área de toque de 24 px
               className="group/dot flex h-6 min-w-6 items-center justify-center"
             >
@@ -201,7 +204,7 @@ export function ProjectGallery({ screens, title }: { screens: ProjectScreen[]; t
       <Dialog open={zoom} onOpenChange={setZoom}>
         <DialogContent className="flex max-w-none flex-col items-center gap-5 border-none bg-transparent p-0 shadow-none sm:max-w-none">
           <DialogTitle className="sr-only">{title}: {screen.label}</DialogTitle>
-          <DialogDescription className="sr-only">Usa las flechas para cambiar de captura.</DialogDescription>
+          <DialogDescription className="sr-only">{en ? 'Use the arrows to switch screenshots.' : 'Usa las flechas para cambiar de captura.'}</DialogDescription>
           <div className="flex items-center gap-3 sm:gap-6">
             {count > 1 && <ArrowButton dir="prev" onClick={prev} />}
             <div className="w-[min(78vw,calc((100dvh-9rem)/2.174))]">

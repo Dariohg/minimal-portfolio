@@ -8,7 +8,8 @@ import {
   useScroll,
   useTransform,
 } from 'framer-motion'
-import { experiences } from '@/data/experience'
+import { experiences, experiencesByLang } from '@/data/experience'
+import { useLang } from '@/lib/i18n'
 import { useSafeReducedMotion } from '@/hooks/use-safe-reduced-motion'
 
 // ─── Constants ─────────────────────────────────────────────────────────────────
@@ -54,6 +55,7 @@ function ExperienceCard({
   const ref     = useRef<HTMLDivElement>(null)
 
   const num   = String(index + 1).padStart(2, '0')
+  const en    = useLang() === 'en'
 
   // Subtle scale-in driven by how far the card has scrolled into view
   const { scrollYProgress } = useScroll({
@@ -98,7 +100,7 @@ function ExperienceCard({
                 {/* ── Header row ── */}
                 <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
                   <span className="text-xs font-mono text-primary/80 tracking-wider">
-                    CONTRATO #{num}
+                    {en ? 'CONTRACT' : 'CONTRATO'} #{num}
                   </span>
                 </div>
 
@@ -136,7 +138,7 @@ function ExperienceCard({
                   {/* Right: mission report */}
                   <div>
                     <div className="text-xs uppercase tracking-widest text-secondary font-mono mb-2">
-                      INFORME DE MISIÓN:
+                      {en ? 'MISSION REPORT:' : 'INFORME DE MISIÓN:'}
                     </div>
                     <div className="text-muted-foreground/20 font-mono text-xs mb-3 select-none">
                       {'─'.repeat(28)}
@@ -184,17 +186,24 @@ function ExperienceCard({
 // ─── Main component ─────────────────────────────────────────────────────────────
 export function Experience() {
   const reduce = useSafeReducedMotion()
-  const n = experiences.length
+  const lang = useLang()
+  const list = experiencesByLang[lang]
+  const n = list.length
 
   return (
     <section id="experiencia" className="container mx-auto px-4 sm:px-6 pt-16 md:pt-24 pb-8 md:pb-10 overflow-hidden relative">
       <div className="max-w-6xl mx-auto">
 
-        <SectionHeading index="04" label="Experiencia" title="Dónde he trabajado" className="mb-16" />
+        <SectionHeading
+          index="04"
+          label={lang === 'en' ? 'Experience' : 'Experiencia'}
+          title={lang === 'en' ? "Where I've worked" : 'Dónde he trabajado'}
+          className="mb-16"
+        />
 
         {/* ── Sticky stack ── */}
         <div style={{ position: 'relative' }}>
-          {experiences.map((exp, i) => (
+          {list.map((exp, i) => (
             <ExperienceCard
               key={i}
               exp={exp}

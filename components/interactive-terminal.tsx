@@ -3,9 +3,10 @@
 import { Doodles } from '@/components/ui/doodles'
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
-import { skillCategories } from '@/data/skills'
-import { projects } from '@/data/projects'
-import { experiences } from '@/data/experience'
+import { skillCategories, skillCategoriesByLang } from '@/data/skills'
+import { projectsByLang } from '@/data/projects'
+import { experiencesByLang } from '@/data/experience'
+import { useLang, localePath, type Lang } from '@/lib/i18n'
 import { useLenis } from '@/components/smooth-scroll'
 import { TerminalSnake } from '@/components/easter/terminal-snake'
 
@@ -16,30 +17,36 @@ interface Line { id: number; kind: LineKind; content: ReactNode }
 // ─── Data ──────────────────────────────────────────────────────────────────────
 const TOTAL_SKILLS = skillCategories.reduce((acc, cat) => acc + cat.skills.length, 0)
 
+// Nombres de sección aceptados por "ir" (en ambos idiomas) → id de la sección
 const SECTIONS: Record<string, string> = {
-  inicio: 'inicio',
-  sobre: 'sobre-mi',
-  habilidades: 'habilidades',
-  proyectos: 'proyectos',
-  experiencia: 'experiencia',
-  educacion: 'educacion',
-  contacto: 'contacto',
+  inicio: 'inicio', home: 'inicio',
+  sobre: 'sobre-mi', about: 'sobre-mi',
+  habilidades: 'habilidades', skills: 'habilidades',
+  proyectos: 'proyectos', projects: 'proyectos',
+  experiencia: 'experiencia', experience: 'experiencia',
+  educacion: 'educacion', education: 'educacion',
+  contacto: 'contacto', contact: 'contacto',
+}
+const SECTION_NAMES: Record<Lang, string[]> = {
+  es: ['inicio', 'sobre', 'habilidades', 'proyectos', 'experiencia', 'educacion', 'contacto'],
+  en: ['home', 'about', 'skills', 'projects', 'experience', 'education', 'contact'],
 }
 
-const COMMANDS: { name: string; args?: string; desc: string }[] = [
-  { name: 'help',        desc: 'muestra esta ayuda' },
-  { name: 'sobre',       desc: 'quién soy' },
-  { name: 'skills',      args: '[n]', desc: 'tecnologías por categoría' },
-  { name: 'proyectos',   desc: 'lista de proyectos' },
-  { name: 'abrir',       args: '<n>', desc: 'abre el detalle de un proyecto' },
-  { name: 'experiencia', desc: 'trayectoria laboral' },
-  { name: 'stats',       desc: 'métricas rápidas' },
-  { name: 'cv',          desc: 'descarga mi CV' },
-  { name: 'contacto',    desc: 'ir al formulario de contacto' },
-  { name: 'ir',          args: '<sección>', desc: 'navega a una sección' },
-  { name: 'tema',        desc: 'cambia entre claro y oscuro' },
-  { name: 'snake',       desc: 'juega mientras lees mi stack' },
-  { name: 'clear',       desc: 'limpia la terminal' },
+// Cada comando tiene un id interno (el del switch) y el nombre que se muestra en cada idioma
+const COMMANDS: { id: string; name: Record<Lang, string>; args?: Record<Lang, string>; desc: Record<Lang, string> }[] = [
+  { id: 'help',        name: { es: 'help', en: 'help' }, desc: { es: 'muestra esta ayuda', en: 'show this help' } },
+  { id: 'sobre',       name: { es: 'sobre', en: 'about' }, desc: { es: 'quién soy', en: 'who I am' } },
+  { id: 'skills',      name: { es: 'skills', en: 'skills' }, args: { es: '[n]', en: '[n]' }, desc: { es: 'tecnologías por categoría', en: 'technologies by category' } },
+  { id: 'proyectos',   name: { es: 'proyectos', en: 'projects' }, desc: { es: 'lista de proyectos', en: 'list of projects' } },
+  { id: 'abrir',       name: { es: 'abrir', en: 'open' }, args: { es: '<n>', en: '<n>' }, desc: { es: 'abre el detalle de un proyecto', en: 'open a project' } },
+  { id: 'experiencia', name: { es: 'experiencia', en: 'experience' }, desc: { es: 'trayectoria laboral', en: 'work history' } },
+  { id: 'stats',       name: { es: 'stats', en: 'stats' }, desc: { es: 'métricas rápidas', en: 'quick metrics' } },
+  { id: 'cv',          name: { es: 'cv', en: 'cv' }, desc: { es: 'descarga mi CV', en: 'download my CV' } },
+  { id: 'contacto',    name: { es: 'contacto', en: 'contact' }, desc: { es: 'ir al formulario de contacto', en: 'go to the contact form' } },
+  { id: 'ir',          name: { es: 'ir', en: 'goto' }, args: { es: '<sección>', en: '<section>' }, desc: { es: 'navega a una sección', en: 'jump to a section' } },
+  { id: 'tema',        name: { es: 'tema', en: 'theme' }, desc: { es: 'cambia entre claro y oscuro', en: 'toggle light and dark' } },
+  { id: 'snake',       name: { es: 'snake', en: 'snake' }, desc: { es: 'juega mientras lees mi stack', en: 'play while you read my stack' } },
+  { id: 'clear',       name: { es: 'clear', en: 'clear' }, desc: { es: 'limpia la terminal', en: 'clear the terminal' } },
 ]
 
 const ALIASES: Record<string, string> = {
@@ -49,7 +56,7 @@ const ALIASES: Record<string, string> = {
   projects: 'proyectos', ls: 'proyectos',
   open: 'abrir',
   experience: 'experiencia',
-  resume: 'cv',
+  resume: 'cv', stats: 'stats',
   contact: 'contacto',
   cd: 'ir', goto: 'ir',
   theme: 'tema',
@@ -57,7 +64,10 @@ const ALIASES: Record<string, string> = {
   play: 'snake', jugar: 'snake', juego: 'snake',
 }
 
-const QUICK_COMMANDS = ['help', 'skills', 'proyectos', 'cv']
+const QUICK_COMMANDS: Record<Lang, string[]> = {
+  es: ['help', 'skills', 'proyectos', 'cv'],
+  en: ['help', 'skills', 'projects', 'cv'],
+}
 
 // Quita acentos y mayúsculas para comparar comandos y argumentos
 const normalize = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
@@ -68,22 +78,37 @@ const Accent = ({ children }: { children: ReactNode }) => (
 )
 const Prompt = () => <span className="text-primary/70 select-none">{'>'}</span>
 
-const BOOT_LINES: Omit<Line, 'id'>[] = [
-  { kind: 'muted',  content: '// SISTEMA_OPERATIVO.exe' },
-  { kind: 'output', content: <>SUJETO: <Accent>DARIOHG</Accent></> },
-  { kind: 'output', content: <>SKILLS_DETECTADOS: <Accent>{TOTAL_SKILLS}</Accent></> },
-  { kind: 'output', content: <>COMMITS_ARTEMIS: <Accent>560+</Accent></> },
-  { kind: 'output', content: <>PRUEBAS_E2E: <Accent>1,000+</Accent></> },
-  { kind: 'success', content: 'STATUS: OPERACIONAL' },
-  { kind: 'muted',  content: <>Escribe <Accent>help</Accent> o toca un comando.</> },
-]
+const bootLines = (lang: Lang): Omit<Line, 'id'>[] => lang === 'en'
+  ? [
+      { kind: 'muted',  content: '// OPERATING_SYSTEM.exe' },
+      { kind: 'output', content: <>SUBJECT: <Accent>DARIOHG</Accent></> },
+      { kind: 'output', content: <>SKILLS_DETECTED: <Accent>{TOTAL_SKILLS}</Accent></> },
+      { kind: 'output', content: <>ARTEMIS_COMMITS: <Accent>560+</Accent></> },
+      { kind: 'output', content: <>E2E_TESTS: <Accent>1,000+</Accent></> },
+      { kind: 'success', content: 'STATUS: OPERATIONAL' },
+      { kind: 'muted',  content: <>Type <Accent>help</Accent> or tap a command.</> },
+    ]
+  : [
+      { kind: 'muted',  content: '// SISTEMA_OPERATIVO.exe' },
+      { kind: 'output', content: <>SUJETO: <Accent>DARIOHG</Accent></> },
+      { kind: 'output', content: <>SKILLS_DETECTADOS: <Accent>{TOTAL_SKILLS}</Accent></> },
+      { kind: 'output', content: <>COMMITS_ARTEMIS: <Accent>560+</Accent></> },
+      { kind: 'output', content: <>PRUEBAS_E2E: <Accent>1,000+</Accent></> },
+      { kind: 'success', content: 'STATUS: OPERACIONAL' },
+      { kind: 'muted',  content: <>Escribe <Accent>help</Accent> o toca un comando.</> },
+    ]
 
 // ─── Component ─────────────────────────────────────────────────────────────────
 export function InteractiveTerminal() {
   const router    = useRouter()
   const { lenis } = useLenis()
-  const nextId    = useRef(BOOT_LINES.length)
-  const [lines, setLines]     = useState<Line[]>(() => BOOT_LINES.map((l, id) => ({ ...l, id })))
+  const lang      = useLang()
+  const en        = lang === 'en'
+  const projects  = projectsByLang[lang]
+  const categories = skillCategoriesByLang[lang]
+  const experiences = experiencesByLang[lang]
+  const nextId    = useRef(bootLines(lang).length)
+  const [lines, setLines]     = useState<Line[]>(() => bootLines(lang).map((l, id) => ({ ...l, id })))
   const [value, setValue]     = useState('')
   const [history, setHistory] = useState<string[]>([])
   const [historyIdx, setHistoryIdx] = useState<number | null>(null)
@@ -120,19 +145,19 @@ export function InteractiveTerminal() {
     switch (cmd) {
       case 'help':
         print(
-          ['muted', 'Comandos disponibles:'],
+          ['muted', en ? 'Available commands:' : 'Comandos disponibles:'],
           ...COMMANDS.map(c => ['output', (
-            <><Accent>{c.name}</Accent>{c.args && <span className="text-muted-foreground"> {c.args}</span>}<span className="text-muted-foreground"> — {c.desc}</span></>
+            <><Accent>{c.name[lang]}</Accent>{c.args && <span className="text-muted-foreground"> {c.args[lang]}</span>}<span className="text-muted-foreground"> — {c.desc[lang]}</span></>
           )] as [LineKind, ReactNode]),
-          ['muted', 'Tip: usa Tab para autocompletar y ↑/↓ para el historial.'],
+          ['muted', en ? 'Tip: press Tab to autocomplete and ↑/↓ for history.' : 'Tip: usa Tab para autocompletar y ↑/↓ para el historial.'],
         )
         break
 
       case 'sobre':
         print(
-          ['output', <>Rubén Darío Hernández — <Accent>Desarrollador Frontend</Accent></>],
-          ['output', 'Ingeniero en Software · Tuxtla Gutiérrez, Chiapas.'],
-          ['output', 'React, Next.js y TypeScript; móvil con Flutter.'],
+          ['output', <>Rubén Darío Hernández — <Accent>{en ? 'Frontend Developer' : 'Desarrollador Frontend'}</Accent></>],
+          ['output', en ? 'Software Engineer · Tuxtla Gutiérrez, Chiapas, Mexico.' : 'Ingeniero en Software · Tuxtla Gutiérrez, Chiapas.'],
+          ['output', en ? 'React, Next.js and TypeScript; mobile with Flutter.' : 'React, Next.js y TypeScript; móvil con Flutter.'],
         )
         break
 
@@ -140,20 +165,20 @@ export function InteractiveTerminal() {
         if (arg) {
           const byIndex = Number(arg)
           const cat = Number.isInteger(byIndex) && byIndex >= 1
-            ? skillCategories[byIndex - 1]
-            : skillCategories.find(c => normalize(c.category).includes(arg))
+            ? categories[byIndex - 1]
+            : categories.find(c => normalize(c.category).includes(arg))
           if (!cat) {
-            print(['error', `Categoría no encontrada: ${rest.join(' ')}. Prueba "skills" para ver la lista.`])
+            print(['error', en ? `Category not found: ${rest.join(' ')}. Try "skills" to see the list.` : `Categoría no encontrada: ${rest.join(' ')}. Prueba "skills" para ver la lista.`])
             break
           }
           print(['muted', `// ${cat.category}`], ['output', cat.skills.map(s => s.name).join(' · ')])
           break
         }
         print(
-          ...skillCategories.map((c, i) => ['output', (
-            <><span className="text-primary/80">[{i + 1}]</span> <Accent>{c.category}</Accent><span className="text-muted-foreground"> — {c.skills.length} tecnologías</span></>
+          ...categories.map((c, i) => ['output', (
+            <><span className="text-primary/80">[{i + 1}]</span> <Accent>{c.category}</Accent><span className="text-muted-foreground"> — {c.skills.length} {en ? 'technologies' : 'tecnologías'}</span></>
           )] as [LineKind, ReactNode]),
-          ['muted', 'Escribe "skills 1" para ver una categoría.'],
+          ['muted', en ? 'Type "skills 1" to see a category.' : 'Escribe "skills 1" para ver una categoría.'],
         )
         break
       }
@@ -163,7 +188,7 @@ export function InteractiveTerminal() {
           ...projects.map((p, i) => ['output', (
             <><span className="text-primary/80">[{i + 1}]</span> <Accent>{p.title}</Accent><span className="text-muted-foreground"> — {p.stack.slice(0, 3).join(', ')}</span></>
           )] as [LineKind, ReactNode]),
-          ['muted', 'Escribe "abrir 1" para ver el detalle.'],
+          ['muted', en ? 'Type "open 1" to see the details.' : 'Escribe "abrir 1" para ver el detalle.'],
         )
         break
 
@@ -173,11 +198,11 @@ export function InteractiveTerminal() {
           ? projects[n - 1]
           : projects.find(p => normalize(p.title).includes(arg) || p.id === arg)
         if (!arg || !project) {
-          print(['error', 'Indica un proyecto válido, por ejemplo "abrir 1".'])
+          print(['error', en ? 'Enter a valid project, for example "open 1".' : 'Indica un proyecto válido, por ejemplo "abrir 1".'])
           break
         }
-        print(['success', `Abriendo ${project.title}...`])
-        router.push(`/proyectos/${project.id}`)
+        print(['success', `${en ? 'Opening' : 'Abriendo'} ${project.title}...`])
+        router.push(localePath(`/proyectos/${project.id}`, lang))
         break
       }
 
@@ -190,10 +215,10 @@ export function InteractiveTerminal() {
 
       case 'stats':
         print(
-          ['output', <>SKILLS_DETECTADOS: <Accent>{TOTAL_SKILLS}</Accent></>],
-          ['output', <>COMMITS_ARTEMIS: <Accent>560+</Accent></>],
-          ['output', <>PRUEBAS_E2E: <Accent>1,000+</Accent></>],
-          ['output', <>PROYECTOS: <Accent>{projects.length}</Accent></>],
+          ['output', <>{en ? 'SKILLS_DETECTED' : 'SKILLS_DETECTADOS'}: <Accent>{TOTAL_SKILLS}</Accent></>],
+          ['output', <>{en ? 'ARTEMIS_COMMITS' : 'COMMITS_ARTEMIS'}: <Accent>560+</Accent></>],
+          ['output', <>{en ? 'E2E_TESTS' : 'PRUEBAS_E2E'}: <Accent>1,000+</Accent></>],
+          ['output', <>{en ? 'PROJECTS' : 'PROYECTOS'}: <Accent>{projects.length}</Accent></>],
         )
         break
 
@@ -202,32 +227,32 @@ export function InteractiveTerminal() {
         a.href = '/cv.pdf'
         a.download = 'cv_ruben_hernandez.pdf'
         a.click()
-        print(['success', 'Descargando cv_ruben_hernandez.pdf...'])
+        print(['success', `${en ? 'Downloading' : 'Descargando'} cv_ruben_hernandez.pdf...`])
         break
       }
 
       case 'contacto':
         scrollToSection('contacto')
-        print(['success', 'Abriendo canal de comunicación...'])
+        print(['success', en ? 'Opening communication channel...' : 'Abriendo canal de comunicación...'])
         break
 
       case 'ir': {
         const target = SECTIONS[arg] ?? Object.entries(SECTIONS).find(([k]) => k.startsWith(arg))?.[1]
         if (!arg || !target || !scrollToSection(target)) {
-          print(['error', `Sección no encontrada. Opciones: ${Object.keys(SECTIONS).join(', ')}.`])
+          print(['error', `${en ? 'Section not found. Options' : 'Sección no encontrada. Opciones'}: ${SECTION_NAMES[lang].join(', ')}.`])
           break
         }
-        print(['success', `Navegando a ${target}...`])
+        print(['success', `${en ? 'Going to' : 'Navegando a'} ${target}...`])
         break
       }
 
       case 'tema': {
         // Reutiliza el botón del header para que su icono y la transición queden sincronizados
         const toggle = document.querySelector<HTMLButtonElement>('button.sketch-circle')
-        if (!toggle) { print(['error', 'No se pudo cambiar el tema.']); break }
+        if (!toggle) { print(['error', en ? 'Could not change the theme.' : 'No se pudo cambiar el tema.']); break }
         const toDark = !document.documentElement.classList.contains('dark')
         toggle.click()
-        print(['success', `Tema ${toDark ? 'oscuro' : 'claro'} activado.`])
+        print(['success', en ? `${toDark ? 'Dark' : 'Light'} theme on.` : `Tema ${toDark ? 'oscuro' : 'claro'} activado.`])
         break
       }
 
@@ -236,39 +261,39 @@ export function InteractiveTerminal() {
         break
 
       case 'snake':
-        print(['success', 'Cargando SNAKE.exe... come todas las tecnologías que puedas.'])
+        print(['success', en ? 'Loading SNAKE.exe... eat as many technologies as you can.' : 'Cargando SNAKE.exe... come todas las tecnologías que puedas.'])
         inputRef.current?.blur()
         setPlaying(true)
         break
 
       case 'rm':
         print(
-          ['error', 'rm: permiso denegado.'],
-          ['muted', '¿Olvidaste algo al inicio del comando?'],
+          ['error', en ? 'rm: permission denied.' : 'rm: permiso denegado.'],
+          ['muted', en ? 'Forgot something at the start of the command?' : '¿Olvidaste algo al inicio del comando?'],
         )
         break
 
       case 'sudo':
         if (/^rm\s+-(rf|fr)\b/.test(arg)) {
           print(
-            ['error', 'Eliminando / ...'],
-            ['error', 'rm: borrando header, proyectos, experiencia...'],
+            ['error', en ? 'Removing / ...' : 'Eliminando / ...'],
+            ['error', en ? 'rm: deleting header, projects, experience...' : 'rm: borrando header, proyectos, experiencia...'],
           )
           inputRef.current?.blur()
           window.dispatchEvent(new Event('easter:crash'))
         } else if (arg.startsWith('contratar') || arg.startsWith('hire')) {
-          print(['success', 'Acceso concedido. Excelente decisión.'])
+          print(['success', en ? 'Access granted. Excellent decision.' : 'Acceso concedido. Excelente decisión.'])
           scrollToSection('contacto')
         } else {
           print(
-            ['error', 'Permiso denegado: este incidente será reportado.'],
-            ['muted', 'Pista: prueba "sudo contratar".'],
+            ['error', en ? 'Permission denied: this incident will be reported.' : 'Permiso denegado: este incidente será reportado.'],
+            ['muted', en ? 'Hint: try "sudo hire".' : 'Pista: prueba "sudo contratar".'],
           )
         }
         break
 
       default:
-        print(['error', `Comando no encontrado: ${first}. Escribe "help".`])
+        print(['error', en ? `Command not found: ${first}. Type "help".` : `Comando no encontrado: ${first}. Escribe "help".`])
     }
   }
 
@@ -300,7 +325,7 @@ export function InteractiveTerminal() {
       const partial = normalize(value)
       if (!partial || partial.includes(' ')) return
       e.preventDefault()
-      const matches = COMMANDS.map(c => c.name).filter(n => n.startsWith(partial))
+      const matches = COMMANDS.map(c => c.name[lang]).filter(n => n.startsWith(partial))
       if (matches.length === 1) setValue(matches[0] + ' ')
       else if (matches.length > 1) print(['muted', matches.join('  ')])
     } else if (e.key === 'l' && e.ctrlKey) {
@@ -344,8 +369,10 @@ export function InteractiveTerminal() {
               onExit={(score, best) => {
                 setPlaying(false)
                 print(
-                  ['output', <>SNAKE.exe terminado · puntos <Accent>{score}</Accent> · récord <Accent>{best}</Accent></>],
-                  ['muted', score >= 10 ? '¿Así de rápido aprendes un stack nuevo? Hablemos: escribe "contacto".' : 'Escribe "snake" para otra partida.'],
+                  ['output', <>{en ? 'SNAKE.exe finished · score' : 'SNAKE.exe terminado · puntos'} <Accent>{score}</Accent> · {en ? 'best' : 'récord'} <Accent>{best}</Accent></>],
+                  ['muted', en
+                    ? (score >= 10 ? 'Learn a new stack that fast? Let\'s talk: type "contact".' : 'Type "snake" for another round.')
+                    : (score >= 10 ? '¿Así de rápido aprendes un stack nuevo? Hablemos: escribe "contacto".' : 'Escribe "snake" para otra partida.')],
                 )
                 inputRef.current?.focus({ preventScroll: true })
               }}
@@ -358,7 +385,7 @@ export function InteractiveTerminal() {
           data-lenis-prevent
           role="log"
           aria-live="polite"
-          aria-label="Salida de la terminal"
+          aria-label={en ? 'Terminal output' : 'Salida de la terminal'}
         >
           {lines.map(line => (
             <div key={line.id} className={`leading-relaxed break-words ${lineClass[line.kind]}`}>
@@ -381,8 +408,8 @@ export function InteractiveTerminal() {
           onKeyDown={onKeyDown}
           // 16px en móvil: iOS hace zoom al enfocar inputs con texto más pequeño
           className="flex-1 min-w-0 bg-transparent outline-none text-base md:text-xs text-foreground placeholder:text-muted-foreground/70 caret-secondary"
-          placeholder="escribe un comando..."
-          aria-label="Comando de la terminal"
+          placeholder={en ? 'type a command...' : 'escribe un comando...'}
+          aria-label={en ? 'Terminal command' : 'Comando de la terminal'}
           autoComplete="off"
           autoCapitalize="off"
           autoCorrect="off"
@@ -393,7 +420,7 @@ export function InteractiveTerminal() {
       </form>
 
       <div className="mt-2 flex flex-wrap gap-1.5">
-        {QUICK_COMMANDS.map(c => (
+        {QUICK_COMMANDS[lang].map(c => (
           <button
             key={c}
             type="button"

@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { useLang } from '@/lib/i18n'
 
 interface Crumb {
   label: string
@@ -9,7 +10,7 @@ interface Crumb {
 // Ruta de navegación bajo el header: dice dónde estás y deja volver a cualquier nivel
 export function Breadcrumbs({ items }: { items: Crumb[] }) {
   return (
-    <nav aria-label="Ruta de navegación" className="font-mono text-xs uppercase tracking-[0.15em]">
+    <nav aria-label={useLang() === 'en' ? 'Breadcrumb' : 'Ruta de navegación'} className="font-mono text-xs uppercase tracking-[0.15em]">
       <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
         {items.map((item, i) => (
           <li key={item.label} className="flex items-center gap-2">

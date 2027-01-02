@@ -9,6 +9,32 @@ import { Magnetic } from "@/components/ui/magnetic"
 import { useThemeTransition } from "@/components/ui/theme-transition"
 import BubbleMenu from "@/components/ui/bubble-menu"
 import type { BubbleMenuItem } from "@/components/ui/bubble-menu"
+import { useLang, localePath, switchLangPath } from "@/lib/i18n"
+
+const SECTIONS = ["inicio", "sobre-mi", "habilidades", "proyectos", "experiencia", "educacion", "contacto"] as const
+
+const COPY = {
+  es: {
+    labels: ["Inicio", "Sobre mí", "Habilidades", "Proyectos", "Experiencia", "Educación", "Contacto"],
+    toLight: "Cambiar a modo claro", toDark: "Cambiar a modo oscuro",
+    switchLabel: "Read in English", switchText: "EN", menu: "Abrir menú",
+  },
+  en: {
+    labels: ["Home", "About", "Skills", "Projects", "Experience", "Education", "Contact"],
+    toLight: "Switch to light mode", toDark: "Switch to dark mode",
+    switchLabel: "Ver en español", switchText: "ES", menu: "Toggle navigation",
+  },
+}
+
+const BUBBLE_STYLES = [
+  { rotation: -3, hoverStyles: { bgColor: 'oklch(0.42 0.18 195 / 0.15)', textColor: 'oklch(0.72 0.28 195)' } },
+  { rotation:  2, hoverStyles: { bgColor: 'oklch(0.48 0.22 320 / 0.15)', textColor: 'oklch(0.72 0.28 320)' } },
+  { rotation: -2, hoverStyles: { bgColor: 'oklch(0.40 0.16 285 / 0.15)', textColor: 'oklch(0.65 0.25 285)' } },
+  { rotation:  3, hoverStyles: { bgColor: 'oklch(0.42 0.18 195 / 0.15)', textColor: 'oklch(0.72 0.28 195)' } },
+  { rotation: -2, hoverStyles: { bgColor: 'oklch(0.48 0.22 320 / 0.15)', textColor: 'oklch(0.72 0.28 320)' } },
+  { rotation:  2, hoverStyles: { bgColor: 'oklch(0.40 0.16 285 / 0.15)', textColor: 'oklch(0.65 0.25 285)' } },
+  { rotation: -3, hoverStyles: { bgColor: 'oklch(0.48 0.22 320 / 0.15)', textColor: 'oklch(0.72 0.28 320)' } },
+]
 
 export function Header() {
   const [isDark, setIsDark] = useState(true)
@@ -17,29 +43,16 @@ export function Header() {
   const { triggerTransition } = useThemeTransition()
   const pathname = usePathname()
   const router   = useRouter()
-  const isHome   = pathname === '/'
-  // Fuera de la página principal, los enlaces llevan a "/#seccion"
-  const toSection = (hash: string) => (isHome ? hash : `/${hash}`)
+  const lang     = useLang()
+  const t        = COPY[lang]
+  const home     = localePath('/', lang)
+  const isHome   = pathname === home
+  // Fuera de la página principal, los enlaces llevan a "/#seccion" (o "/en#seccion")
+  const toSection = (hash: string) => (isHome ? hash : `${home}${hash}`)
+  const otherLang = lang === 'es' ? 'en' : 'es'
 
-  const navLinks = [
-    { href: "#inicio",      label: "Inicio" },
-    { href: "#sobre-mi",    label: "Sobre mí" },
-    { href: "#habilidades", label: "Habilidades" },
-    { href: "#proyectos",   label: "Proyectos" },
-    { href: "#experiencia", label: "Experiencia" },
-    { href: "#educacion",   label: "Educación" },
-    { href: "#contacto",    label: "Contacto" },
-  ]
-
-  const bubbleItems: BubbleMenuItem[] = [
-    { href: "#inicio",      label: "Inicio",      rotation: -3, hoverStyles: { bgColor: 'oklch(0.42 0.18 195 / 0.15)', textColor: 'oklch(0.72 0.28 195)' } },
-    { href: "#sobre-mi",    label: "Sobre mí",    rotation:  2, hoverStyles: { bgColor: 'oklch(0.48 0.22 320 / 0.15)', textColor: 'oklch(0.72 0.28 320)' } },
-    { href: "#habilidades", label: "Habilidades", rotation: -2, hoverStyles: { bgColor: 'oklch(0.40 0.16 285 / 0.15)', textColor: 'oklch(0.65 0.25 285)' } },
-    { href: "#proyectos",   label: "Proyectos",   rotation:  3, hoverStyles: { bgColor: 'oklch(0.42 0.18 195 / 0.15)', textColor: 'oklch(0.72 0.28 195)' } },
-    { href: "#experiencia", label: "Experiencia", rotation: -2, hoverStyles: { bgColor: 'oklch(0.48 0.22 320 / 0.15)', textColor: 'oklch(0.72 0.28 320)' } },
-    { href: "#educacion",   label: "Educación",   rotation:  2, hoverStyles: { bgColor: 'oklch(0.40 0.16 285 / 0.15)', textColor: 'oklch(0.65 0.25 285)' } },
-    { href: "#contacto",    label: "Contacto",    rotation: -3, hoverStyles: { bgColor: 'oklch(0.48 0.22 320 / 0.15)', textColor: 'oklch(0.72 0.28 320)' } },
-  ]
+  const navLinks = SECTIONS.map((id, i) => ({ href: `#${id}`, label: t.labels[i] }))
+  const bubbleItems: BubbleMenuItem[] = SECTIONS.map((id, i) => ({ href: `#${id}`, label: t.labels[i], ...BUBBLE_STYLES[i] }))
 
   useEffect(() => {
     const isDarkMode = document.documentElement.classList.contains("dark")
@@ -53,7 +66,7 @@ export function Header() {
   useEffect(() => {
     // En /proyectos y en el detalle de un proyecto, la sección activa es Proyectos
     if (!isHome) {
-      setActiveSection(pathname.startsWith('/proyectos') ? 'proyectos' : '')
+      setActiveSection(pathname.startsWith(localePath('/proyectos', lang)) ? 'proyectos' : '')
       return
     }
     const sections = navLinks.map(l => l.href.replace('#', ''))
@@ -93,7 +106,7 @@ export function Header() {
     const id = item.href.replace('#', '')
     const el = isHome ? document.getElementById(id) : null
     if (el) el.scrollIntoView({ behavior: 'smooth' })
-    else router.push(`/${item.href}`)
+    else router.push(`${home}${item.href}`)
   }
 
   return (
@@ -125,7 +138,7 @@ export function Header() {
             <div className="flex items-center justify-between">
               {/* Logo */}
               <Link
-                href={isHome ? '#inicio' : '/'}
+                href={isHome ? '#inicio' : home}
                 className="text-xl sm:text-2xl font-bold tracking-tight font-[family-name:var(--font-caveat)] hover:scale-110 transition-all duration-300 logo-text"
               >
                 {"<Dariohg/>"}
@@ -162,13 +175,21 @@ export function Header() {
                   size="icon"
                   onClick={toggleTheme}
                   className="ml-2 sketch-circle hextech-glow hover:rotate-180 transition-all duration-500"
-                  aria-label={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+                  aria-label={isDark ? t.toLight : t.toDark}
                 >
                   {isDark
                     ? <Sun className="h-4 w-4 text-secondary" />
                     : <Moon className="h-4 w-4 text-primary" />
                   }
                 </Button>
+                <Link
+                  href={switchLangPath(pathname, otherLang)}
+                  hrefLang={otherLang}
+                  aria-label={t.switchLabel}
+                  className="-ml-2 font-mono text-xs tracking-widest text-muted-foreground transition-colors hover:text-secondary"
+                >
+                  {t.switchText}
+                </Link>
               </div>
             </div>
           </nav>
@@ -188,16 +209,25 @@ export function Header() {
                 onClick={toggleTheme}
                 className="flex items-center justify-center w-8 h-8 rounded-full transition-all duration-300 hover:rotate-180"
                 style={{ background: 'color-mix(in oklch, var(--primary) 10%, transparent)' }}
-                aria-label={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+                aria-label={isDark ? t.toLight : t.toDark}
               >
                 {isDark
                   ? <Sun className="h-3.5 w-3.5 text-secondary" />
                   : <Moon className="h-3.5 w-3.5 text-primary" />
                 }
               </button>
+              <Link
+                href={switchLangPath(pathname, otherLang)}
+                hrefLang={otherLang}
+                aria-label={t.switchLabel}
+                className="font-mono text-xs tracking-widest text-muted-foreground"
+              >
+                {t.switchText}
+              </Link>
             </div>
           }
           items={bubbleItems}
+          menuAriaLabel={t.menu}
           menuBg="var(--card)"
           menuContentColor="var(--foreground)"
           useFixedPosition={true}
