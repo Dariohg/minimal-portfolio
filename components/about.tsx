@@ -4,45 +4,51 @@ import { Doodles } from '@/components/ui/doodles'
 import { motion } from 'framer-motion'
 import { useSafeReducedMotion } from '@/hooks/use-safe-reduced-motion'
 import { SectionHeading } from '@/components/ui/section-heading'
+import { useCopy } from '@/lib/i18n'
 
 // ─── Constants ─────────────────────────────────────────────────────────────────
 const EASE = [0.16, 1, 0.3, 1] as const
 const VP   = { once: true, margin: '-20px' as const }
 
 // ─── Data ──────────────────────────────────────────────────────────────────────
-const SPEC_ITEMS = [
-  {
-    title: 'Desarrollo Front-End',
-    desc:  'Especialista en React y Next.js de alto rendimiento',
+const COPY = {
+  es: {
+    label: 'Sobre mí', title: 'Quién soy', story: 'Mi Historia', spec: 'Especialización',
+    paragraphs: [
+      'Soy un desarrollador Front-End apasionado por construir interfaces de usuario elegantes y funcionales. Ingeniero en Software; en N3x Security lideré el equipo de frontend y desarrollé la mayor parte de Artemis, una plataforma SaaS de gestión de vulnerabilidades para equipos de pentesting.',
+      'Mi enfoque se centra en React, Next.js y en escribir código limpio y modular, priorizando siempre la experiencia del usuario y las mejores prácticas de desarrollo moderno.',
+    ],
+    specItems: [
+      { title: 'Desarrollo Front-End', desc: 'Especialista en React y Next.js de alto rendimiento' },
+      { title: 'Arquitectura de Componentes', desc: 'Diseño de sistemas modulares y mantenibles (Design Systems)' },
+      { title: 'Diseño y Experiencia de Usuario', desc: 'Convertir diseños de Figma en código y enfocarme en la accesibilidad' },
+    ],
+    modules: [
+      { title: 'Rendimiento', desc: 'Priorizo la velocidad de carga y optimización con las últimas funciones de Next.js.' },
+      { title: 'Calidad', desc: 'Entrego productos terminados, probados y documentados, asegurando su escalabilidad a largo plazo.' },
+      { title: 'Código Limpio', desc: 'Escribo código modular, bien tipado con TypeScript, fácil de entender y escalar.' },
+      { title: 'Colaboración', desc: 'Excelente comunicación con equipos de diseño y backend para entregas eficientes.' },
+    ],
   },
-  {
-    title: 'Arquitectura de Componentes',
-    desc:  'Diseño de sistemas modulares y mantenibles (Design Systems)',
+  en: {
+    label: 'About', title: 'Who I am', story: 'My Story', spec: 'Focus',
+    paragraphs: [
+      "I'm a Front-End developer passionate about building elegant, functional user interfaces. Software Engineer; at N3x Security I led the frontend team and built most of Artemis, a SaaS vulnerability management platform for pentesting teams.",
+      'My focus is React, Next.js and writing clean, modular code, always putting the user experience and modern development best practices first.',
+    ],
+    specItems: [
+      { title: 'Front-End Development', desc: 'Specialized in high-performance React and Next.js' },
+      { title: 'Component Architecture', desc: 'Modular, maintainable systems (Design Systems)' },
+      { title: 'Design & User Experience', desc: 'Turning Figma designs into code with a focus on accessibility' },
+    ],
+    modules: [
+      { title: 'Performance', desc: 'I prioritize load speed and optimization with the latest Next.js features.' },
+      { title: 'Quality', desc: 'I ship finished, tested and documented products built to scale over time.' },
+      { title: 'Clean Code', desc: 'I write modular, strongly typed TypeScript that is easy to understand and extend.' },
+      { title: 'Collaboration', desc: 'Clear communication with design and backend teams for efficient delivery.' },
+    ],
   },
-  {
-    title: 'Diseño y Experiencia de Usuario',
-    desc:  'Convertir diseños de Figma en código y enfocarme en la accesibilidad',
-  },
-]
-
-const HEXTECH_MODULES = [
-  {
-    title: 'Rendimiento',
-    desc:  'Priorizo la velocidad de carga y optimización con las últimas funciones de Next.js.',
-  },
-  {
-    title: 'Calidad',
-    desc:  'Entrego productos terminados, probados y documentados, asegurando su escalabilidad a largo plazo.',
-  },
-  {
-    title: 'Código Limpio',
-    desc:  'Escribo código modular, bien tipado con TypeScript, fácil de entender y escalar.',
-  },
-  {
-    title: 'Colaboración',
-    desc:  'Excelente comunicación con equipos de diseño y backend para entregas eficientes.',
-  },
-]
+}
 
 // ─── Variants ──────────────────────────────────────────────────────────────────
 const specContainer = {
@@ -98,6 +104,7 @@ function GraffitiX() {
 // ─── Component ─────────────────────────────────────────────────────────────────
 export function About() {
   const reduce = useSafeReducedMotion()
+  const t = useCopy(COPY)
   const noAnim = reduce ? false : undefined // shorthand for disabling initial
 
   return (
@@ -110,7 +117,7 @@ export function About() {
 
       <div className="max-w-6xl mx-auto">
 
-        <SectionHeading index="01" label="Sobre mí" title="Quién soy" />
+        <SectionHeading index="01" label={t.label} title={t.title} />
 
         {/* ── Cards grid ── */}
         <div className="grid md:grid-cols-2 gap-8 md:gap-12 mt-12">
@@ -130,7 +137,7 @@ export function About() {
               <Doodles variant={0} />
               <div className="flex items-start justify-between mb-4">
                 <h3 className="text-lg sm:text-xl font-semibold tracking-tight">
-                  Mi Historia
+                  {t.story}
                 </h3>
                 <span className="text-xs font-mono text-primary/40 font-bold select-none mt-1">
                   //01
@@ -138,15 +145,7 @@ export function About() {
               </div>
 
               <div className="space-y-4 text-muted-foreground leading-relaxed">
-                <p>
-                  Soy un desarrollador Front-End apasionado por construir interfaces de usuario elegantes y funcionales.
-                  Ingeniero en Software; en N3x Security lideré el equipo de frontend y desarrollé la mayor parte de
-                  Artemis, una plataforma SaaS de gestión de vulnerabilidades para equipos de pentesting.
-                </p>
-                <p>
-                  Mi enfoque se centra en React, Next.js y en escribir código limpio y modular, priorizando siempre la
-                  experiencia del usuario y las mejores prácticas de desarrollo moderno.
-                </p>
+                {t.paragraphs.map((text) => <p key={text}>{text}</p>)}
               </div>
             </motion.div>
           </motion.div>
@@ -166,7 +165,7 @@ export function About() {
               <Doodles variant={1} />
               <div className="flex items-start justify-between mb-4">
                 <h3 className="text-lg sm:text-xl font-semibold tracking-tight">
-                  Especialización
+                  {t.spec}
                 </h3>
                 <span className="text-xs font-mono text-primary/40 font-bold select-none mt-1">
                   //02
@@ -179,7 +178,7 @@ export function About() {
                 whileInView="visible"
                 viewport={VP}
               >
-                {SPEC_ITEMS.map((item, i) => (
+                {t.specItems.map((item, i) => (
                   <motion.div key={item.title} variants={specItemVariant}>
                     {i > 0 && (
                       <div className="graffiti-line my-3" style={{ opacity: 0.3 }} />
@@ -228,7 +227,7 @@ export function About() {
             whileInView="visible"
             viewport={VP}
           >
-            {HEXTECH_MODULES.map((mod, i) => (
+            {t.modules.map((mod, i) => (
               /* Outer: entry animation via stagger variants */
               <motion.div
                 key={mod.title}

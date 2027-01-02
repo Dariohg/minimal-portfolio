@@ -2,29 +2,21 @@ import { MetadataRoute } from 'next'
 import { projects } from '@/data/projects'
 import { SITE_URL } from '@/lib/site'
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const BASE_URL = SITE_URL
-
-  const projectUrls = projects.map((project) => ({
-    url: `${BASE_URL}/proyectos/${project.id}`,
-    lastModified: new Date(),
-    changeFrequency: 'monthly' as const,
-    priority: 0.7,
-  }))
-
+// Cada página en español y su versión en inglés (/en), enlazadas entre sí
+const page = (path: string, priority: number, changeFrequency: 'weekly' | 'monthly') => {
+  const es = `${SITE_URL}${path === '/' ? '' : path}`
+  const en = `${SITE_URL}/en${path === '/' ? '' : path}`
+  const languages = { es, en }
   return [
-    {
-      url: BASE_URL,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 1.0,
-    },
-    {
-      url: `${BASE_URL}/proyectos`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 0.9,
-    },
-    ...projectUrls,
+    { url: es, lastModified: new Date(), changeFrequency, priority, alternates: { languages } },
+    { url: en, lastModified: new Date(), changeFrequency, priority: priority * 0.9, alternates: { languages } },
+  ]
+}
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  return [
+    ...page('/', 1.0, 'weekly'),
+    ...page('/proyectos', 0.9, 'weekly'),
+    ...projects.flatMap((p) => page(`/proyectos/${p.id}`, 0.7, 'monthly')),
   ]
 }

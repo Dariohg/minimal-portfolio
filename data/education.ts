@@ -1,4 +1,5 @@
 import type { Education } from "@/types"
+import type { Lang } from "@/lib/i18n"
 
 export const education: Education[] = [
   {
@@ -65,3 +66,20 @@ export const education: Education[] = [
     badgeId: "cb966d36-ddbf-46e6-8d23-ea2429005aa5",
   },
 ]
+
+// Versión en inglés, en el mismo orden
+const EN: Pick<Education, "degree" | "description">[] = [
+  { degree: "B.Eng. in Software Engineering", description: "Degree in process" },
+  { degree: "Google UX Design Professional Certificate", description: "7-course professional program on user research, design and prototyping" },
+  { degree: "Cloud Architecting", description: "Designing cloud architectures with AWS services" },
+  { degree: "Cloud Security Foundations", description: "AWS cloud security fundamentals" },
+  { degree: "Cloud Operations", description: "Operating, monitoring and automating AWS environments" },
+  { degree: "Cloud Foundations", description: "Core AWS cloud concepts" },
+  { degree: "Introduction to Cybersecurity", description: "Cybersecurity fundamentals, threats and data protection" },
+  { degree: "Operating Systems Basics", description: "Operating system fundamentals" },
+]
+
+export const educationByLang: Record<Lang, Education[]> = {
+  es: education,
+  en: education.map((e, i) => ({ ...e, ...EN[i] })),
+}

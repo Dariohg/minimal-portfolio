@@ -6,6 +6,12 @@ import { HeroSpray } from '@/components/hero-spray'
 import { Sparkles } from 'lucide-react'
 import { useSafeReducedMotion } from '@/hooks/use-safe-reduced-motion'
 import { useLoaderDone } from '@/components/ui/loading-screen'
+import { useCopy } from '@/lib/i18n'
+
+const COPY = {
+  es: { hello: 'Hola, soy', role: ['Desarrollador', 'Front-End'] },
+  en: { hello: "Hi, I'm", role: ['Front-End', 'Developer'] },
+}
 
 const nameContainer: Variants = {
   hidden: {},
@@ -37,6 +43,7 @@ export function Hero() {
   const reduce = useSafeReducedMotion()
   // La entrada arranca cuando termina la pantalla de carga (o de inmediato si ya se vio)
   const ready = useLoaderDone()
+  const t = useCopy(COPY)
   const play = ready ? 'visible' : 'hidden'
   const revealProfile: 'subtle' | 'balanced' | 'dramatic' = 'balanced'
 
@@ -130,7 +137,7 @@ export function Hero() {
                 <line x1="0" y1="0" x2="16" y2="16" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
                 <line x1="16" y1="0" x2="0" y2="16" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
               </svg>
-              Hola, soy
+              {t.hello}
             </motion.p>
 
             <div className="relative inline-block">
@@ -184,8 +191,8 @@ export function Hero() {
                 className="font-[family-name:var(--font-space-grotesk)] font-bold tracking-tight leading-none subtitle-glow"
                 style={{ textShadow: '0 2px 24px oklch(0.65 0.25 195 / 0.6)' }}
               >
-                <span className="hero-ink block text-2xl sm:text-3xl md:text-4xl text-white/80">Desarrollador</span>
-                <span className="block text-3xl sm:text-4xl md:text-5xl neon-cyan">Front-End</span>
+                <span className="hero-ink block text-2xl sm:text-3xl md:text-4xl text-white/80">{t.role[0]}</span>
+                <span className="block text-3xl sm:text-4xl md:text-5xl neon-cyan">{t.role[1]}</span>
               </h2>
             </motion.div>
           </div>

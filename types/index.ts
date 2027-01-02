@@ -1,9 +1,7 @@
 import type React from "react"
-import type { SkillLevel } from "@/theme"
 
 export interface Skill {
   name: string
-  level: SkillLevel
   icon: React.ComponentType<{ className?: string }>
 }
 

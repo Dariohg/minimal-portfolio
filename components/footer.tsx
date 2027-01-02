@@ -1,4 +1,7 @@
+'use client'
+
 import { Github, Linkedin, FileText, ArrowUp } from 'lucide-react'
+import { useCopy } from '@/lib/i18n'
 
 function GraffitiX() {
   return (
@@ -12,14 +15,18 @@ function GraffitiX() {
   )
 }
 
-const NAV = [
-  { href: '#sobre-mi',    label: 'Sobre mí' },
-  { href: '#habilidades', label: 'Habilidades' },
-  { href: '#proyectos',   label: 'Proyectos' },
-  { href: '#experiencia', label: 'Experiencia' },
-  { href: '#educacion',   label: 'Educación' },
-  { href: '#contacto',    label: 'Contacto' },
-]
+const NAV_IDS = ['sobre-mi', 'habilidades', 'proyectos', 'experiencia', 'educacion', 'contacto']
+
+const COPY = {
+  es: {
+    nav: ['Sobre mí', 'Habilidades', 'Proyectos', 'Experiencia', 'Educación', 'Contacto'],
+    role: 'Desarrollador Front-End', sections: 'Secciones', hint: 'este sitio esconde algunas sorpresas', top: 'Volver arriba',
+  },
+  en: {
+    nav: ['About', 'Skills', 'Projects', 'Experience', 'Education', 'Contact'],
+    role: 'Front-End Developer', sections: 'Sections', hint: 'this site hides a few surprises', top: 'Back to top',
+  },
+}
 
 const PROFILES = [
   { href: 'https://github.com/Dariohg', icon: Github, label: 'GitHub' },
@@ -29,6 +36,7 @@ const PROFILES = [
 const linkClass = 'text-muted-foreground hover:text-foreground transition-colors duration-200'
 
 export function Footer() {
+  const t = useCopy(COPY)
   return (
     <footer className="border-t border-border graffiti-bg relative">
       <div className="absolute bottom-3 right-4 pointer-events-none" aria-hidden>
@@ -44,14 +52,14 @@ export function Footer() {
               &lt;Dariohg/&gt;
             </a>
             <p className="text-sm text-muted-foreground">
-              Darío Hernández · Desarrollador Front-End
+              Darío Hernández · {t.role}
             </p>
           </div>
 
           {/* Navegación */}
-          <nav aria-label="Secciones" className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm md:max-w-sm md:justify-start">
-            {NAV.map((l) => (
-              <a key={l.href} href={l.href} className={linkClass}>{l.label}</a>
+          <nav aria-label={t.sections} className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm md:max-w-sm md:justify-start">
+            {NAV_IDS.map((id, i) => (
+              <a key={id} href={`#${id}`} className={linkClass}>{t.nav[i]}</a>
             ))}
           </nav>
 
@@ -73,10 +81,10 @@ export function Footer() {
           <p>
             © {new Date().getFullYear()} Darío Hernández
             <span className="mx-2 text-border" aria-hidden>·</span>
-            <span className="font-mono">este sitio esconde algunas sorpresas</span>
+            <span className="font-mono">{t.hint}</span>
           </p>
           <a href="#inicio" className={`${linkClass} inline-flex items-center gap-1`}>
-            Volver arriba <ArrowUp className="h-3.5 w-3.5" />
+            {t.top} <ArrowUp className="h-3.5 w-3.5" />
           </a>
         </div>
       </div>

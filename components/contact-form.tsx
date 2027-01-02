@@ -4,7 +4,25 @@
 import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { contactFormSchema, type ContactFormData } from "@/lib/schemas"
+import { contactFormSchemaFor, type ContactFormData } from "@/lib/schemas"
+import { useCopy, useLang } from "@/lib/i18n"
+
+const COPY = {
+  es: {
+    sentTitle: "¡Mensaje enviado!", sentDesc: "Gracias por contactarme. Te responderé pronto.",
+    error: "Algo salió mal.", network: "Hubo un problema de conexión.",
+    name: "Nombre", namePh: "Tu nombre", email: "Email", emailPh: "tucorreo@ejemplo.com",
+    message: "Mensaje", messagePh: "Cuéntame sobre tu proyecto...",
+    sent: "Mensaje enviado", sending: "Enviando...", send: "Enviar mensaje",
+  },
+  en: {
+    sentTitle: "Message sent!", sentDesc: "Thanks for reaching out. I'll get back to you soon.",
+    error: "Something went wrong.", network: "There was a connection problem.",
+    name: "Name", namePh: "Your name", email: "Email", emailPh: "you@example.com",
+    message: "Message", messagePh: "Tell me about your project...",
+    sent: "Message sent", sending: "Sending...", send: "Send message",
+  },
+}
 import { sendEmail } from "@/app/actions/send-email"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -48,9 +66,11 @@ export function ContactForm({ onSuccess }: { onSuccess?: () => void }) {
   const [isSubmitting, setIsSubmitting]   = useState(false)
   const [isSuccess, setIsSuccess]         = useState(false)
   const { toast } = useToast()
+  const lang = useLang()
+  const t = useCopy(COPY)
 
   const form = useForm<ContactFormData>({
-    resolver: zodResolver(contactFormSchema),
+    resolver: zodResolver(contactFormSchemaFor(lang)),
     defaultValues: {
       name:    '',
       email:   '',
@@ -66,8 +86,8 @@ export function ContactForm({ onSuccess }: { onSuccess?: () => void }) {
 
       if (response.success) {
         toast({
-          title:       '¡Mensaje enviado!',
-          description: 'Gracias por contactarme. Te responderé pronto.',
+          title:       t.sentTitle,
+          description: t.sentDesc,
         })
         // Flash success state before closing
         setIsSuccess(true)
@@ -80,14 +100,14 @@ export function ContactForm({ onSuccess }: { onSuccess?: () => void }) {
         toast({
           variant:     'destructive',
           title:       'Error',
-          description: response.error || 'Algo salió mal.',
+          description: (lang === 'es' && response.error) || t.error,
         })
       }
     } catch {
       toast({
         variant:     'destructive',
         title:       'Error',
-        description: 'Hubo un problema de conexión.',
+        description: t.network,
       })
     } finally {
       setIsSubmitting(false)
@@ -113,10 +133,10 @@ export function ContactForm({ onSuccess }: { onSuccess?: () => void }) {
           name="name"
           render={({ field }) => (
             <FormItem>
-              <ZaunLabel>Nombre</ZaunLabel>
+              <ZaunLabel>{t.name}</ZaunLabel>
               <FormControl>
                 <Input
-                  placeholder="Tu nombre"
+                  placeholder={t.namePh}
                   className={inputClass}
                   {...field}
                 />
@@ -132,10 +152,10 @@ export function ContactForm({ onSuccess }: { onSuccess?: () => void }) {
           name="email"
           render={({ field }) => (
             <FormItem>
-              <ZaunLabel>Email</ZaunLabel>
+              <ZaunLabel>{t.email}</ZaunLabel>
               <FormControl>
                 <Input
-                  placeholder="tucorreo@ejemplo.com"
+                  placeholder={t.emailPh}
                   type="email"
                   className={inputClass}
                   {...field}
@@ -152,10 +172,10 @@ export function ContactForm({ onSuccess }: { onSuccess?: () => void }) {
           name="message"
           render={({ field }) => (
             <FormItem>
-              <ZaunLabel>Mensaje</ZaunLabel>
+              <ZaunLabel>{t.message}</ZaunLabel>
               <FormControl>
                 <Textarea
-                  placeholder="Cuéntame sobre tu proyecto..."
+                  placeholder={t.messagePh}
                   className={`min-h-[120px] resize-none ${inputClass}`}
                   {...field}
                 />
@@ -183,16 +203,16 @@ export function ContactForm({ onSuccess }: { onSuccess?: () => void }) {
             } : undefined}
           >
             {isSuccess ? (
-              'Mensaje enviado'
+              t.sent
             ) : isSubmitting ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Enviando...
+                {t.sending}
               </>
             ) : (
               <>
                 <Send className="mr-2 h-4 w-4" />
-                Enviar mensaje
+                {t.send}
               </>
             )}
           </Button>

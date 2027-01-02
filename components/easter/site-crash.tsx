@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { useLang } from '@/lib/i18n'
 import { createPortal } from 'react-dom'
 import { RotateCcw } from 'lucide-react'
 import { useLenis } from '@/components/smooth-scroll'
@@ -198,6 +199,7 @@ function lockScroll() {
 /** Escucha el evento "easter:crash" (lo lanza la terminal con sudo rm -rf /) */
 export function SiteCrash() {
   const { lenis } = useLenis()
+  const en = useLang() === 'en'
   const [active, setActive] = useState(false)
   const [rebuilding, setRebuilding] = useState(false)
   const playground = useRef<Playground | null>(null)
@@ -271,7 +273,7 @@ export function SiteCrash() {
   return createPortal(
     <div data-crash-ui className="pointer-events-none fixed inset-x-0 bottom-8 z-[99995] flex flex-col items-center gap-3 px-4 text-center">
       <p className="rounded-md bg-background/85 px-3 py-1.5 font-mono text-xs text-muted-foreground backdrop-blur">
-        <span className="text-[oklch(0.68_0.2_25)]">rm: </span>se borró todo. Arrastra y lanza las piezas.
+        <span className="text-[oklch(0.68_0.2_25)]">rm: </span>{en ? 'everything is gone. Drag and throw the pieces.' : 'se borró todo. Arrastra y lanza las piezas.'}
       </p>
       <button
         type="button"
@@ -279,7 +281,7 @@ export function SiteCrash() {
         className="pointer-events-auto inline-flex items-center gap-2 rounded-md bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-lg transition-transform hover:scale-[1.03]"
       >
         <RotateCcw className="h-4 w-4" />
-        Reconstruir sitio
+        {en ? 'Rebuild site' : 'Reconstruir sitio'}
       </button>
     </div>,
     document.body,

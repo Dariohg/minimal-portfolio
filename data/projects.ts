@@ -1,4 +1,5 @@
 import type { Project } from "@/types"
+import type { Lang } from "@/lib/i18n"
 
 export const projects: Project[] = [
   {
@@ -64,5 +65,62 @@ export const projects: Project[] = [
     featured: true,
   },
 ]
+
+// Versión en inglés: mismos proyectos, con los textos traducidos
+type ProjectCopy = Pick<Project, "title" | "description" | "longDescription" | "contribution"> & { screens?: string[] }
+
+const EN: Record<string, ProjectCopy> = {
+  "bovara-mobile-app": {
+    title: "Bovara: Livestock Management",
+    description: "Mobile app for livestock inventory and animal health management.",
+    longDescription:
+      "Personal project headed for Google Play: a Flutter app for cattle management (inventory, vaccinations, medication records and traceability) backed by a local database. Rewritten from a first university version in Kotlin; it uses Riverpod for state management, Drift as the local database and GoRouter for navigation.",
+    contribution:
+      "End-to-end design and development: architecture, local database with Drift, state management with Riverpod and business logic.",
+    screens: [
+      "Home with reminders and herd summary",
+      "Inventory grouped by category",
+      "Animal profile",
+      "Vaccination and offspring history",
+      "Batch vaccination campaigns",
+    ],
+  },
+  eclosia: {
+    title: "Eclosia: Egg Incubation",
+    description: "Mobile app to track chicken egg incubation, day by day.",
+    longDescription:
+      "A Flutter app for iOS and Android that follows each incubation batch from start to finish: it works out the batch's day and phase, builds the candling and hatch calendar, logs temperature readings with a chart, and closes the batch with the hatch count to get fertility, hatchability and hatch rate. It works offline: data lives on the phone and reminders are local notifications. It includes PDF reports, backup and restore, and is available in Spanish and English.",
+    contribution:
+      "End-to-end design and development: layered architecture with use cases, local database with tested migrations, scheduled notifications, PDF reports, backup and ES/EN localization, with 170+ automated tests.",
+    screens: [
+      "Home: batch day and today's tasks",
+      "Active and past batches",
+      "Fertility and hatch statistics",
+      "Candling and hatch calendar",
+      "Temperature chart and log",
+    ],
+  },
+  "emotion-ai": {
+    title: "Emotion AI",
+    description: "AI that analyzes attention, emotions and cognitive states in real time.",
+    longDescription:
+      "An on-device AI system that analyzes the user's state in real time using computer vision. It runs TensorFlow Lite models and Google ML Kit on the camera stream to detect complex signals such as attention level, frustration, confusion and drowsiness. It was built as a modular Flutter package for Aprendia, a literacy app in Chiapas, optimized for on-device inference (Edge AI).",
+    contribution:
+      "Implemented custom TFLite models, attention and drowsiness algorithms based on facial landmarks, and real-time performance optimization.",
+  },
+}
+
+export const projectsEn: Project[] = projects.map((p) => {
+  const copy = EN[p.id]
+  if (!copy) return p
+  const { screens, ...text } = copy
+  return {
+    ...p,
+    ...text,
+    screens: p.screens?.map((s, i) => ({ ...s, label: screens?.[i] ?? s.label })),
+  }
+})
+
+export const projectsByLang: Record<Lang, Project[]> = { es: projects, en: projectsEn }
 
 export const featuredProjects = projects.filter((p) => p.featured)

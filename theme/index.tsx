@@ -63,14 +63,6 @@ export const theme = {
       circle: "50% 48% 52% 50% / 50% 52% 48% 50%",
     },
   },
-
-  skillLevels: {
-    beginner: "Principiante",
-    intermediate: "Intermedio",
-    advanced: "Avanzado",
-    expert: "Experto",
-  },
 } as const
 
 export type Theme = typeof theme
-export type SkillLevel = keyof typeof theme.skillLevels

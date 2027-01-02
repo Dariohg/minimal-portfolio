@@ -710,14 +710,6 @@
     opacity: 0.8;
   }
 
-  /* Level block empty state */
-  .level-block-empty {
-    background: oklch(0.25 0.03 280 / 0.3);
-  }
-  html:not(.dark) .level-block-empty {
-    background: oklch(0.82 0.02 280 / 0.7);
-  }
-
   /* Status dot secondary glow */
   .status-dot-glow {
     box-shadow: 0 0 6px oklch(0.65 0.25 195 / 0.6);
